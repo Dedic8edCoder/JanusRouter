@@ -7,10 +7,13 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
 import { CreateDomainModal } from "@/components/CreateDomainModal";
+import { EditDomainModal } from "@/components/EditDomainModal";
 
 export default function Domains() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedDomain, setSelectedDomain] = useState<any>(null);
 
   const { data: domains = [], isLoading } = useQuery({
     queryKey: ["/api/domains"],
@@ -47,6 +50,11 @@ export default function Domains() {
       });
     },
   });
+
+  const handleEdit = (domain: any) => {
+    setSelectedDomain(domain);
+    setIsEditModalOpen(true);
+  };
 
   const handleDelete = (id: string, name: string) => {
     if (window.confirm(`Are you sure you want to delete domain "${name}"? This will also delete all associated WhatsApp accounts, NetSapiens accounts, and call routes. This action cannot be undone.`)) {
@@ -147,6 +155,7 @@ export default function Domains() {
                         <div className="flex items-center justify-end space-x-2">
                           <button 
                             className="text-primary hover:text-blue-800"
+                            onClick={() => handleEdit(domain)}
                             data-testid={`button-edit-${domain.id}`}
                           >
                             <span className="material-icons text-sm">edit</span>
@@ -191,6 +200,15 @@ export default function Domains() {
       <CreateDomainModal 
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+      />
+      
+      <EditDomainModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedDomain(null);
+        }}
+        domain={selectedDomain}
       />
     </div>
   );
