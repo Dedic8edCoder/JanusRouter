@@ -51,8 +51,7 @@ export const domains = pgTable("domains", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull().unique(),
   resellerId: varchar("reseller_id").references(() => resellers.id).notNull(),
-  netsapiensServer: varchar("netsapiens_server").notNull(),
-  sipPort: integer("sip_port").notNull().default(5060),
+  netsapiensDomainCode: varchar("netsapiens_domain_code").notNull(),
   status: varchar("status").notNull().default("active"), // active, inactive, pending
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

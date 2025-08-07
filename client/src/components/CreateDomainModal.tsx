@@ -25,8 +25,7 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
     defaultValues: {
       name: "",
       resellerId: "",
-      netsapiensServer: "",
-      sipPort: 5060,
+      netsapiensDomainCode: "",
       status: "active",
     },
   });
@@ -135,45 +134,23 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="netsapiensServer"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>NetSapiens Server</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="pbx.example.com"
-                        {...field}
-                        data-testid="input-netsapiens-server"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="sipPort"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>SIP Port</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="5060"
-                        {...field}
-                        onChange={(e) => field.onChange(parseInt(e.target.value))}
-                        data-testid="input-sip-port"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="netsapiensDomainCode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>NetSapiens Domain Code</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="DOMAIN123"
+                      {...field}
+                      data-testid="input-netsapiens-domain-code"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="bg-blue-50 p-4 rounded-lg">
               <div className="flex items-start space-x-3">
@@ -181,7 +158,7 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
                 <div>
                   <h4 className="text-sm font-medium text-primary">Auto-Configuration</h4>
                   <p className="text-sm text-blue-700 mt-1">
-                    A SIP trunk will be automatically created for this domain with the NetSapiens server configuration.
+                    A SIP trunk will be automatically created for this domain using the NetSapiens domain code.
                   </p>
                 </div>
               </div>

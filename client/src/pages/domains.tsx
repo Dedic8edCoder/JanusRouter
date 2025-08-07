@@ -18,7 +18,7 @@ export default function Domains() {
 
   const deleteDomainMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `/api/domains/${id}`);
+      await apiRequest(`/api/domains/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/domains"] });
@@ -49,7 +49,7 @@ export default function Domains() {
   });
 
   const handleDelete = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete domain "${name}"? This will also delete all associated WhatsApp accounts, NetSapiens accounts, and call routes. This action cannot be undone.`)) {
+    if (window.confirm(`Are you sure you want to delete domain "${name}"? This will also delete all associated WhatsApp accounts, NetSapiens accounts, and call routes. This action cannot be undone.`)) {
       deleteDomainMutation.mutate(id);
     }
   };
@@ -110,8 +110,7 @@ export default function Domains() {
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Domain</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reseller</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NetSapiens Server</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SIP Port</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NetSapiens Code</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
@@ -131,8 +130,7 @@ export default function Domains() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{domain.reseller?.name || 'Unknown'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{domain.netsapiensServer}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{domain.sipPort}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{domain.netsapiensDomainCode}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           domain.status === 'active' ? 'bg-green-100 text-green-800' : 
