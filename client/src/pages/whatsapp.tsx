@@ -6,6 +6,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
+import { CreateWhatsAppModal } from "@/components/CreateWhatsAppModal";
 
 export default function WhatsApp() {
   const { toast } = useToast();
@@ -225,7 +226,10 @@ export default function WhatsApp() {
         </div>
       </main>
 
-      {/* TODO: Add CreateWhatsAppAccountModal */}
+      <CreateWhatsAppModal 
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+      />
     </div>
   );
 }
