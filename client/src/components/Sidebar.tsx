@@ -42,19 +42,19 @@ export function Sidebar() {
               const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
               
               return (
-                <Link key={item.name} href={item.href}>
-                  <a
-                    className={cn(
-                      "flex items-center px-3 py-2 text-sm font-medium rounded-lg",
-                      isActive
-                        ? "bg-blue-50 text-primary border-r-2 border-primary rounded-r-none"
-                        : "text-gray-700 hover:bg-gray-50"
-                    )}
-                    data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    <span className="material-icons mr-3 text-lg">{item.icon}</span>
-                    {item.name}
-                  </a>
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center px-3 py-2 text-sm font-medium rounded-lg",
+                    isActive
+                      ? "bg-blue-50 text-primary border-r-2 border-primary rounded-r-none"
+                      : "text-gray-700 hover:bg-gray-50"
+                  )}
+                  data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  <span className="material-icons mr-3 text-lg">{item.icon}</span>
+                  {item.name}
                 </Link>
               );
             })}
@@ -68,19 +68,19 @@ export function Sidebar() {
               const isActive = location === item.href;
               
               return (
-                <Link key={item.name} href={item.href}>
-                  <a
-                    className={cn(
-                      "flex items-center px-3 py-2 text-sm font-medium rounded-lg",
-                      isActive
-                        ? "bg-blue-50 text-primary"
-                        : "text-gray-700 hover:bg-gray-50"
-                    )}
-                    data-testid={`nav-${item.name.toLowerCase()}`}
-                  >
-                    <span className="material-icons mr-3 text-lg">{item.icon}</span>
-                    {item.name}
-                  </a>
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center px-3 py-2 text-sm font-medium rounded-lg",
+                    isActive
+                      ? "bg-blue-50 text-primary"
+                      : "text-gray-700 hover:bg-gray-50"
+                  )}
+                  data-testid={`nav-${item.name.toLowerCase()}`}
+                >
+                  <span className="material-icons mr-3 text-lg">{item.icon}</span>
+                  {item.name}
                 </Link>
               );
             })}

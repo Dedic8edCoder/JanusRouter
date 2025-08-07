@@ -12,26 +12,8 @@ export default function NetSapiens() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const { data: netsapiensEntities, isLoading } = useQuery({
+  const { data: netsapiensEntities = [], isLoading } = useQuery({
     queryKey: ["/api/netsapiens-entities"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to load NetSapiens entities",
-        variant: "destructive",
-      });
-    }
   });
 
   const deleteEntityMutation = useMutation({

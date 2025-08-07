@@ -13,26 +13,8 @@ export default function Resellers() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const { data: resellers, isLoading } = useQuery({
+  const { data: resellers = [], isLoading } = useQuery({
     queryKey: ["/api/resellers"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to load resellers",
-        variant: "destructive",
-      });
-    }
   });
 
   const deleteResellerMutation = useMutation({

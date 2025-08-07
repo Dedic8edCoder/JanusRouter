@@ -12,26 +12,8 @@ export default function Routes() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const { data: routes, isLoading } = useQuery({
+  const { data: routes = [], isLoading } = useQuery({
     queryKey: ["/api/call-routes"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to load call routes",
-        variant: "destructive",
-      });
-    }
   });
 
   const deleteRouteMutation = useMutation({

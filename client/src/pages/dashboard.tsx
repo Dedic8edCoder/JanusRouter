@@ -1,57 +1,40 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
 import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { StatusCard } from "@/components/StatusCard";
 
 export default function Dashboard() {
   const { toast } = useToast();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   // Fetch dashboard stats
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats = {}, isLoading: statsLoading, error: statsError } = useQuery({
     queryKey: ["/api/dashboard/stats"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to load dashboard statistics",
-        variant: "destructive",
-      });
-    }
+    enabled: isAuthenticated,
   });
 
   // Fetch Janus status
-  const { data: janusStatus, isLoading: janusLoading } = useQuery({
+  const { data: janusStatus = {}, isLoading: janusLoading } = useQuery({
     queryKey: ["/api/janus/status"],
     refetchInterval: 5000, // Refresh every 5 seconds
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        return; // Already handled above
-      }
-    }
+    enabled: isAuthenticated,
   });
 
   // Fetch recent call routes
-  const { data: routes, isLoading: routesLoading } = useQuery({
+  const { data: routes = [], isLoading: routesLoading } = useQuery({
     queryKey: ["/api/call-routes"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        return; // Already handled above
-      }
-    }
+    enabled: isAuthenticated,
   });
+
+  // Handle authentication redirect
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      window.location.href = "/api/login";
+    }
+  }, [isAuthenticated, authLoading]);
 
   if (statsLoading) {
     return (

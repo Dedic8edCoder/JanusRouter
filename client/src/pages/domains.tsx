@@ -12,26 +12,8 @@ export default function Domains() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const { data: domains, isLoading } = useQuery({
+  const { data: domains = [], isLoading } = useQuery({
     queryKey: ["/api/domains"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to load domains",
-        variant: "destructive",
-      });
-    }
   });
 
   const deleteDomainMutation = useMutation({

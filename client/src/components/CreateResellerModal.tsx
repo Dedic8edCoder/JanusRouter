@@ -135,6 +135,7 @@ export function CreateResellerModal({ isOpen, onClose }: CreateResellerModalProp
                       type="tel"
                       placeholder="Enter phone number"
                       {...field}
+                      value={field.value || ""}
                       data-testid="input-reseller-phone"
                     />
                   </FormControl>
@@ -154,6 +155,7 @@ export function CreateResellerModal({ isOpen, onClose }: CreateResellerModalProp
                       placeholder="Enter company address"
                       rows={3}
                       {...field}
+                      value={field.value || ""}
                       data-testid="input-reseller-address"
                     />
                   </FormControl>

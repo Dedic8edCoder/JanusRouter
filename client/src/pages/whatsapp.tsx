@@ -12,26 +12,8 @@ export default function WhatsApp() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const { data: whatsappNumbers, isLoading } = useQuery({
+  const { data: whatsappNumbers = [], isLoading } = useQuery({
     queryKey: ["/api/whatsapp-numbers"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to load WhatsApp numbers",
-        variant: "destructive",
-      });
-    }
   });
 
   const deleteNumberMutation = useMutation({

@@ -47,15 +47,15 @@ export function TopHeader({ title, breadcrumbs }: TopHeaderProps) {
           <div className="flex items-center space-x-3" data-testid="user-profile">
             <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
               <span className="text-white text-sm font-medium">
-                {user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'U'}
-                {user?.lastName ? user.lastName.charAt(0).toUpperCase() : 'U'}
+                {(user as any)?.firstName ? (user as any).firstName.charAt(0).toUpperCase() : 'U'}
+                {(user as any)?.lastName ? (user as any).lastName.charAt(0).toUpperCase() : 'U'}
               </span>
             </div>
             <div className="hidden md:block">
               <p className="text-sm font-medium text-gray-900" data-testid="text-user-name">
-                {user?.firstName && user?.lastName 
-                  ? `${user.firstName} ${user.lastName}` 
-                  : user?.email || 'User'}
+                {(user as any)?.firstName && (user as any)?.lastName 
+                  ? `${(user as any).firstName} ${(user as any).lastName}` 
+                  : (user as any)?.email || 'User'}
               </p>
               <p className="text-xs text-gray-500" data-testid="text-user-role">System Administrator</p>
             </div>
