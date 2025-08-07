@@ -62,15 +62,35 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
         }, 500);
         return;
       }
+      
+      console.error("Domain creation error:", error);
+      let errorMessage = "Failed to create domain";
+      
+      if (error.message.includes("foreign key constraint")) {
+        errorMessage = "Please select a valid reseller";
+      } else if (error.message.includes("unique constraint")) {
+        errorMessage = "Domain name already exists";
+      }
+      
       toast({
         title: "Error",
-        description: "Failed to create domain",
+        description: errorMessage,
         variant: "destructive",
       });
     },
   });
 
   const onSubmit = (data: InsertDomain) => {
+    // Validate required fields
+    if (!data.name || !data.resellerId || !data.netsapiensDomainCode) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     createDomainMutation.mutate(data);
   };
 
@@ -96,12 +116,13 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Domain Name</FormLabel>
+                  <FormLabel>Domain Name *</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="demo.company.com"
                       {...field}
                       data-testid="input-domain-name"
+                      required
                     />
                   </FormControl>
                   <FormMessage />
@@ -114,19 +135,27 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
               name="resellerId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reseller</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <FormLabel>Reseller *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value} required>
                     <FormControl>
                       <SelectTrigger data-testid="select-reseller">
                         <SelectValue placeholder="Select Reseller" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {resellers?.map((reseller: any) => (
-                        <SelectItem key={reseller.id} value={reseller.id}>
-                          {reseller.name}
-                        </SelectItem>
-                      ))}
+                      {resellersLoading ? (
+                        <SelectItem value="" disabled>Loading resellers...</SelectItem>
+                      ) : resellers && resellers.length > 0 ? (
+                        resellers.map((reseller: any) => (
+                          <SelectItem key={reseller.id} value={reseller.id}>
+                            {reseller.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="p-2 text-sm text-gray-500">
+                          No resellers available. Please create a reseller first.
+                        </div>
+                      )}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -139,12 +168,13 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
               name="netsapiensDomainCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>NetSapiens Domain Code</FormLabel>
+                  <FormLabel>NetSapiens Domain Code *</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="DOMAIN123"
                       {...field}
                       data-testid="input-netsapiens-domain-code"
+                      required
                     />
                   </FormControl>
                   <FormMessage />
@@ -175,7 +205,7 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
               </Button>
               <Button
                 type="submit"
-                disabled={createDomainMutation.isPending}
+                disabled={createDomainMutation.isPending || resellersLoading || !resellers || resellers.length === 0}
                 className="bg-secondary hover:bg-green-700 text-white"
                 data-testid="button-submit-domain"
               >
