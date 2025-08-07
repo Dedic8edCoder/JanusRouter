@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { janusClient } from "./janus-client";
 import {
   insertResellerSchema,
   insertDomainSchema,
@@ -14,6 +15,11 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize Janus Gateway connection
+  console.log('🔌 Connecting to Janus WebRTC Gateway...');
+  await janusClient.connect();
+  await janusClient.initializeWebSocket();
+
   // Auth middleware
   await setupAuth(app);
 
@@ -414,27 +420,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mock Janus Gateway status endpoint
+  // Real Janus Gateway status endpoint
   app.get('/api/janus/status', isAuthenticated, async (req, res) => {
     try {
-      const sessions = await storage.getJanusGatewaySessions();
-      const activeSessions = sessions.filter(session => session.status === 'active');
-      
-      const status = {
-        health: "Excellent",
-        activeCalls: activeSessions.length,
-        cpuUsage: Math.floor(Math.random() * 20) + 5, // Random CPU usage 5-25%
-        plugins: [
-          { name: "SIP Gateway Plugin", status: "active" },
-          { name: "Video Room Plugin", status: "active" },
-          { name: "Streaming Plugin", status: "active" },
-        ]
-      };
-      
+      const status = await janusClient.getStatus();
       res.json(status);
     } catch (error) {
       console.error("Error fetching Janus status:", error);
       res.status(500).json({ message: "Failed to fetch Janus Gateway status" });
+    }
+  });
+
+  // Janus Gateway sessions management
+  app.get('/api/janus/sessions', isAuthenticated, async (req, res) => {
+    try {
+      const sessions = janusClient.getSessions();
+      res.json(sessions);
+    } catch (error) {
+      console.error("Error fetching Janus sessions:", error);
+      res.status(500).json({ message: "Failed to fetch Janus sessions" });
+    }
+  });
+
+  app.post('/api/janus/sessions', isAuthenticated, async (req, res) => {
+    try {
+      const { routeId } = req.body;
+      const session = await janusClient.createSession(routeId);
+      res.status(201).json(session);
+    } catch (error) {
+      console.error("Error creating Janus session:", error);
+      res.status(500).json({ message: "Failed to create Janus session" });
+    }
+  });
+
+  app.delete('/api/janus/sessions/:sessionId', isAuthenticated, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      await janusClient.destroySession(sessionId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error destroying Janus session:", error);
+      res.status(500).json({ message: "Failed to destroy Janus session" });
     }
   });
 

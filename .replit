@@ -4,6 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
+packages = ["git", "cmake", "gcc", "pkg-config", "autoconf", "automake", "libtool"]
 
 [deployment]
 deploymentTarget = "autoscale"
