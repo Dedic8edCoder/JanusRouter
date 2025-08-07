@@ -15,7 +15,7 @@ export default function Domains() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState<any>(null);
 
-  const { data: domains = [], isLoading } = useQuery({
+  const { data: domains = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/domains"],
   });
 
