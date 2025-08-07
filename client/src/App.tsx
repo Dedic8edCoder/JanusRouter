@@ -9,6 +9,7 @@ import Landing from "@/pages/landing";
 import Resellers from "@/pages/resellers";
 import Domains from "@/pages/domains";
 import WhatsApp from "@/pages/whatsapp";
+import WhatsAppNumbers from "@/pages/whatsapp-numbers";
 import NetSapiens from "@/pages/netsapiens";
 import Routes from "@/pages/routes";
 import JanusGateway from "@/pages/janus";
@@ -27,6 +28,7 @@ function Router() {
           <Route path="/resellers" component={Resellers} />
           <Route path="/domains" component={Domains} />
           <Route path="/whatsapp" component={WhatsApp} />
+          <Route path="/whatsapp-numbers" component={WhatsAppNumbers} />
           <Route path="/netsapiens" component={NetSapiens} />
           <Route path="/routes" component={Routes} />
           <Route path="/janus" component={JanusGateway} />

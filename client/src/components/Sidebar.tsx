@@ -5,7 +5,8 @@ const navigationItems = [
   { name: "Dashboard", href: "/", icon: "dashboard" },
   { name: "Resellers", href: "/resellers", icon: "business" },
   { name: "Domains", href: "/domains", icon: "domain" },
-  { name: "WhatsApp Business", href: "/whatsapp", icon: "chat" },
+  { name: "WhatsApp Business", href: "/whatsapp", icon: "business" },
+  { name: "Phone Numbers", href: "/whatsapp-numbers", icon: "phone", isSubItem: true },
   { name: "NetSapiens", href: "/netsapiens", icon: "phone" },
   { name: "Call Routes", href: "/routes", icon: "alt_route" },
   { name: "SIP Trunks", href: "/sip-trunks", icon: "settings_ethernet" },
@@ -48,7 +49,8 @@ export function Sidebar() {
                   key={item.name}
                   href={item.href}
                   className={cn(
-                    "group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200",
+                    "group flex items-center text-sm font-medium rounded-xl transition-all duration-200",
+                    item.isSubItem ? "px-8 py-2 ml-4" : "px-4 py-3",
                     isActive
                       ? "bg-blue-600 text-white shadow-lg"
                       : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -56,7 +58,8 @@ export function Sidebar() {
                   data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   <span className={cn(
-                    "material-icons mr-3 text-lg transition-colors",
+                    "material-icons mr-3 transition-colors",
+                    item.isSubItem ? "text-base" : "text-lg",
                     isActive ? "text-white" : "text-slate-400 group-hover:text-white"
                   )}>
                     {item.icon}
