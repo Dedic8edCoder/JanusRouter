@@ -7,19 +7,20 @@ interface Breadcrumb {
 
 interface TopHeaderProps {
   title: string;
-  breadcrumbs: Breadcrumb[];
+  breadcrumbs?: Breadcrumb[];
 }
 
-export function TopHeader({ title, breadcrumbs }: TopHeaderProps) {
+export function TopHeader({ title, breadcrumbs = [] }: TopHeaderProps) {
   const { user } = useAuth();
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4" data-testid="header-top">
       <div className="flex items-center justify-between">
         <div>
-          <nav className="flex" aria-label="Breadcrumb">
-            <ol className="flex items-center space-x-2">
-              {breadcrumbs.map((breadcrumb, index) => (
+          {breadcrumbs.length > 0 && (
+            <nav className="flex" aria-label="Breadcrumb">
+              <ol className="flex items-center space-x-2">
+                {breadcrumbs.map((breadcrumb, index) => (
                 <li key={index} className="flex items-center">
                   {index > 0 && <span className="text-gray-400 text-sm mx-2">/</span>}
                   {breadcrumb.href ? (
@@ -30,9 +31,10 @@ export function TopHeader({ title, breadcrumbs }: TopHeaderProps) {
                     <span className="text-gray-900 text-sm font-medium">{breadcrumb.label}</span>
                   )}
                 </li>
-              ))}
-            </ol>
-          </nav>
+                ))}
+              </ol>
+            </nav>
+          )}
           <h1 className="text-2xl font-semibold text-gray-900 mt-1">{title}</h1>
         </div>
         
