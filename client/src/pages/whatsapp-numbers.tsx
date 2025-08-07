@@ -6,15 +6,17 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
+import { CreatePhoneNumberModal } from "@/components/CreatePhoneNumberModal";
 
 export default function WhatsAppNumbers() {
   const { toast } = useToast();
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const { data: whatsappNumbers = [], isLoading: numbersLoading } = useQuery({
+  const { data: whatsappNumbers = [], isLoading: numbersLoading } = useQuery<any[]>({
     queryKey: ["/api/whatsapp-numbers"],
   });
 
-  const { data: whatsappAccounts = [], isLoading: accountsLoading } = useQuery({
+  const { data: whatsappAccounts = [], isLoading: accountsLoading } = useQuery<any[]>({
     queryKey: ["/api/whatsapp-accounts"],
   });
 
@@ -82,7 +84,7 @@ export default function WhatsAppNumbers() {
               <p className="text-gray-600 mt-1">Manage phone numbers for WhatsApp Business accounts</p>
             </div>
             <Button 
-              onClick={() => {/* TODO: Add create number modal */}}
+              onClick={() => setIsCreateModalOpen(true)}
               className="bg-secondary hover:bg-green-700 text-white"
               data-testid="button-create-number"
             >
@@ -151,7 +153,7 @@ export default function WhatsAppNumbers() {
                           <p className="text-gray-500 mb-4">Get started by adding your first WhatsApp phone number.</p>
                           {whatsappAccounts.length > 0 && (
                             <Button 
-                              onClick={() => {/* TODO: Add create number modal */}}
+                              onClick={() => setIsCreateModalOpen(true)}
                               className="bg-secondary hover:bg-green-700 text-white"
                               data-testid="button-create-first-number"
                             >
@@ -228,6 +230,11 @@ export default function WhatsAppNumbers() {
           </div>
         </div>
       </main>
+
+      <CreatePhoneNumberModal 
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+      />
     </div>
   );
 }
