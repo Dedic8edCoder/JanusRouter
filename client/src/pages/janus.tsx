@@ -48,12 +48,12 @@ export default function JanusGateway() {
     }
   }, [isAuthenticated, authLoading]);
 
-  const { data: janusStatus, isLoading: statusLoading } = useQuery({
+  const { data: janusStatus, isLoading: statusLoading } = useQuery<JanusStatus>({
     queryKey: ["/api/janus/status"],
     refetchInterval: 5000, // Refresh every 5 seconds
   });
 
-  const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
+  const { data: sessions = [], isLoading: sessionsLoading } = useQuery<JanusSession[]>({
     queryKey: ["/api/janus/sessions"],
     refetchInterval: 3000, // Refresh every 3 seconds
   });
@@ -128,7 +128,7 @@ export default function JanusGateway() {
   };
 
   const handleDestroySession = (sessionId: string) => {
-    if (confirm("Are you sure you want to destroy this session? Active calls will be terminated.")) {
+    if (window.confirm("Are you sure you want to destroy this session? Active calls will be terminated.")) {
       destroySessionMutation.mutate(sessionId);
     }
   };
@@ -247,7 +247,7 @@ export default function JanusGateway() {
                 <div>
                   <p className="text-sm font-medium text-gray-600 mb-1">Sessions</p>
                   <p className="text-2xl font-bold text-gray-900">
-                    {sessions.length}
+                    {(sessions as JanusSession[]).length}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm">
@@ -264,7 +264,7 @@ export default function JanusGateway() {
             </div>
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {janusStatus?.plugins?.map((plugin, index) => (
+                {janusStatus?.plugins?.map((plugin: any, index: number) => (
                   <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
                     <div className="flex items-center space-x-3">
                       <div className={`w-3 h-3 rounded-full ${
@@ -311,9 +311,9 @@ export default function JanusGateway() {
                     <div key={i} className="h-16 bg-gray-200 rounded"></div>
                   ))}
                 </div>
-              ) : sessions.length > 0 ? (
+              ) : (sessions as JanusSession[]).length > 0 ? (
                 <div className="space-y-4">
-                  {sessions.map((session: JanusSession) => (
+                  {(sessions as JanusSession[]).map((session: JanusSession) => (
                     <div key={session.id} className="border rounded-lg p-4 flex items-center justify-between">
                       <div className="flex items-center space-x-4">
                         <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">

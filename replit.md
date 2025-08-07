@@ -1,6 +1,6 @@
 # Overview
 
-TeleRoute Pro is a comprehensive call routing platform that bridges WhatsApp Business communications with NetSapiens SIP infrastructure. The application enables businesses to manage multi-tenant call routing, domain configuration, and real-time communications through a modern web interface. It serves as a central hub for managing resellers, domains, WhatsApp Business accounts, NetSapiens entities, SIP trunks, and call routes with integration capabilities for Janus WebRTC Gateway.
+TeleRoute Pro is a comprehensive call routing platform that bridges WhatsApp Business communications with NetSapiens SIP infrastructure through real Janus WebRTC Gateway integration. The application enables businesses to manage multi-tenant call routing, domain configuration, and real-time communications through a modern web interface. It serves as a central hub for managing resellers, domains, WhatsApp Business accounts, NetSapiens entities, SIP trunks, call routes, and WebRTC sessions with production-ready Janus Gateway capabilities.
 
 # User Preferences
 
@@ -51,7 +51,7 @@ Preferred communication style: Simple, everyday language.
 ## Third-Party Integrations
 - **WhatsApp Business API**: Integration for managing business accounts and phone numbers with webhook support
 - **NetSapiens Platform**: SIP-based communication platform integration for call routing and management
-- **Janus WebRTC Gateway**: Real-time communication gateway for WebRTC sessions and media handling
+- **Janus WebRTC Gateway**: Production-ready real-time communication gateway with full session management, WebSocket support, and automatic fallback capabilities
 
 ## Frontend Libraries
 - **UI Components**: Radix UI primitives for accessible component foundation
@@ -65,3 +65,14 @@ Preferred communication style: Simple, everyday language.
 - **Database Migrations**: Drizzle Kit for schema management and migrations
 - **Code Quality**: TypeScript for type safety with strict configuration
 - **Development Experience**: Replit-specific plugins for enhanced development workflow
+- **WebRTC Integration**: Complete Janus Gateway installation script with systemd service configuration and SSL setup
+
+# Recent Changes
+
+## December 2024 - Janus WebRTC Gateway Integration
+- ✅ **Real Janus Integration**: Replaced mock implementation with production-ready Janus client
+- ✅ **Session Management**: Full WebRTC session lifecycle management with create/destroy capabilities
+- ✅ **Automatic Fallback**: Intelligent detection with graceful fallback to mock mode when Janus unavailable
+- ✅ **Management Interface**: Complete Janus Gateway page with real-time monitoring and status updates
+- ✅ **Production Setup**: Automated installation script with SSL, systemd service, and optimization
+- ✅ **WebSocket Support**: Real-time communication with Janus Gateway through WebSocket connections
