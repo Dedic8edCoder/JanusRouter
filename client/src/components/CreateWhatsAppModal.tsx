@@ -28,6 +28,7 @@ type FormData = {
 
 export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProps) {
   const { toast } = useToast();
+  const [isGeneratingWebhook, setIsGeneratingWebhook] = useState(false);
   
   const form = useForm<FormData>({
     defaultValues: {
@@ -100,6 +101,60 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
       });
     },
   });
+
+  const generateWebhookUrl = () => {
+    setIsGeneratingWebhook(true);
+    // Generate a unique webhook URL using domain and timestamp
+    const selectedDomain = domains?.find((d: any) => d.id === form.getValues('domainId'));
+    if (!selectedDomain) {
+      toast({
+        title: "Error",
+        description: "Please select a domain first",
+        variant: "destructive",
+      });
+      setIsGeneratingWebhook(false);
+      return;
+    }
+    
+    // Generate a secure random token for the webhook
+    const webhookToken = crypto.randomUUID().replace(/-/g, '');
+    const baseUrl = window.location.origin;
+    const webhookUrl = `${baseUrl}/api/webhooks/whatsapp/${selectedDomain.name}/${webhookToken}`;
+    
+    form.setValue('webhookUrl', webhookUrl);
+    setIsGeneratingWebhook(false);
+    
+    toast({
+      title: "Success",
+      description: "Webhook URL generated successfully",
+    });
+  };
+
+  const copyWebhookUrl = async () => {
+    const webhookUrl = form.getValues('webhookUrl');
+    if (!webhookUrl) {
+      toast({
+        title: "Error",
+        description: "No webhook URL to copy",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(webhookUrl);
+      toast({
+        title: "Success",
+        description: "Webhook URL copied to clipboard",
+      });
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: "Failed to copy webhook URL",
+        variant: "destructive",
+      });
+    }
+  };
 
   const onSubmit = (data: FormData) => {
     createWhatsAppMutation.mutate(data);
@@ -228,14 +283,48 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Webhook URL (Optional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="url"
-                      placeholder="https://your-webhook-url.com"
-                      {...field}
-                      data-testid="input-webhook-url"
-                    />
-                  </FormControl>
+                  <div className="space-y-2">
+                    <div className="flex space-x-2">
+                      <FormControl>
+                        <Input
+                          type="url"
+                          placeholder="Generate or enter webhook URL"
+                          {...field}
+                          data-testid="input-webhook-url"
+                          className="flex-1"
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={generateWebhookUrl}
+                        disabled={isGeneratingWebhook || !form.getValues('domainId')}
+                        className="shrink-0"
+                        data-testid="button-generate-webhook"
+                      >
+                        {isGeneratingWebhook ? (
+                          <span className="material-icons animate-spin text-sm">refresh</span>
+                        ) : (
+                          <span className="material-icons text-sm">auto_fix_high</span>
+                        )}
+                        Generate
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={copyWebhookUrl}
+                        disabled={!field.value}
+                        className="shrink-0"
+                        data-testid="button-copy-webhook"
+                      >
+                        <span className="material-icons text-sm">content_copy</span>
+                        Copy
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-600">
+                      Use the generated webhook URL in your Meta WhatsApp Business Account App configuration. WhatsApp will send requests to this URL for this business account.
+                    </p>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
