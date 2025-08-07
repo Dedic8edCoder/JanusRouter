@@ -11,6 +11,7 @@ import Domains from "@/pages/domains";
 import WhatsApp from "@/pages/whatsapp";
 import NetSapiens from "@/pages/netsapiens";
 import Routes from "@/pages/routes";
+import JanusGateway from "@/pages/janus";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -28,6 +29,7 @@ function Router() {
           <Route path="/whatsapp" component={WhatsApp} />
           <Route path="/netsapiens" component={NetSapiens} />
           <Route path="/routes" component={Routes} />
+          <Route path="/janus" component={JanusGateway} />
         </>
       )}
       <Route component={NotFound} />
