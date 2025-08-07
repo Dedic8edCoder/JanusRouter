@@ -93,7 +93,7 @@ export default function Routes() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface flex">
+      <div className="min-h-screen bg-gray-50 flex">
         <Sidebar />
         <main className="flex-1">
           <TopHeader title="Call Routes" breadcrumbs={[
@@ -116,7 +116,7 @@ export default function Routes() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex">
+    <div className="min-h-screen bg-gray-50 flex">
       <Sidebar />
       <main className="flex-1 overflow-auto">
         <TopHeader title="Call Routes" breadcrumbs={[

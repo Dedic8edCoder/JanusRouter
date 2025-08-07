@@ -82,7 +82,7 @@ export default function NetSapiens() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface flex">
+      <div className="min-h-screen bg-gray-50 flex">
         <Sidebar />
         <main className="flex-1">
           <TopHeader title="NetSapiens" breadcrumbs={[
@@ -105,7 +105,7 @@ export default function NetSapiens() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex">
+    <div className="min-h-screen bg-gray-50 flex">
       <Sidebar />
       <main className="flex-1 overflow-auto">
         <TopHeader title="NetSapiens" breadcrumbs={[

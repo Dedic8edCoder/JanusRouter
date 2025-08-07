@@ -36,9 +36,9 @@ export default function Dashboard() {
     }
   }, [isAuthenticated, authLoading]);
 
-  if (statsLoading) {
+  if (statsLoading || authLoading) {
     return (
-      <div className="min-h-screen bg-surface flex">
+      <div className="min-h-screen bg-gray-50 flex">
         <Sidebar />
         <main className="flex-1">
           <TopHeader title="System Overview" breadcrumbs={[
@@ -49,7 +49,7 @@ export default function Dashboard() {
             <div className="animate-pulse space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="bg-white rounded-lg shadow p-6">
+                  <div key={i} className="bg-white rounded-xl shadow-sm border p-6">
                     <div className="h-12 bg-gray-200 rounded mb-4"></div>
                     <div className="h-8 bg-gray-200 rounded mb-2"></div>
                     <div className="h-4 bg-gray-200 rounded"></div>
@@ -64,7 +64,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex">
+    <div className="min-h-screen bg-gray-50 flex">
       <Sidebar />
       <main className="flex-1 overflow-auto">
         <TopHeader title="System Overview" breadcrumbs={[

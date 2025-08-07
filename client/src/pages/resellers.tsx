@@ -56,7 +56,7 @@ export default function Resellers() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface flex">
+      <div className="min-h-screen bg-gray-50 flex">
         <Sidebar />
         <main className="flex-1">
           <TopHeader title="Resellers" breadcrumbs={[
@@ -79,7 +79,7 @@ export default function Resellers() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex">
+    <div className="min-h-screen bg-gray-50 flex">
       <Sidebar />
       <main className="flex-1 overflow-auto">
         <TopHeader title="Resellers" breadcrumbs={[
@@ -98,7 +98,7 @@ export default function Resellers() {
               className="bg-primary hover:bg-blue-700 text-white"
               data-testid="button-create-reseller"
             >
-              <span className="material-icons mr-2">add</span>
+              <span className="material-icons mr-2 text-base">add</span>
               Create Reseller
             </Button>
           </div>

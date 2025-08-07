@@ -56,7 +56,7 @@ export default function Domains() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface flex">
+      <div className="min-h-screen bg-gray-50 flex">
         <Sidebar />
         <main className="flex-1">
           <TopHeader title="Domains" breadcrumbs={[
@@ -79,7 +79,7 @@ export default function Domains() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex">
+    <div className="min-h-screen bg-gray-50 flex">
       <Sidebar />
       <main className="flex-1 overflow-auto">
         <TopHeader title="Domains" breadcrumbs={[
