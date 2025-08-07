@@ -1,0 +1,443 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import {
+  insertResellerSchema,
+  insertDomainSchema,
+  insertWhatsappAccountSchema,
+  insertWhatsappNumberSchema,
+  insertNetsapiensAccountSchema,
+  insertNetsapiensEntitySchema,
+  insertSipTrunkSchema,
+  insertCallRouteSchema,
+} from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Dashboard stats
+  app.get('/api/dashboard/stats', isAuthenticated, async (req, res) => {
+    try {
+      const stats = await storage.getDashboardStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error);
+      res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+
+  // Reseller routes
+  app.get('/api/resellers', isAuthenticated, async (req, res) => {
+    try {
+      const resellers = await storage.getResellers();
+      res.json(resellers);
+    } catch (error) {
+      console.error("Error fetching resellers:", error);
+      res.status(500).json({ message: "Failed to fetch resellers" });
+    }
+  });
+
+  app.post('/api/resellers', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertResellerSchema.parse(req.body);
+      const reseller = await storage.createReseller(validatedData);
+      res.status(201).json(reseller);
+    } catch (error: any) {
+      console.error("Error creating reseller:", error);
+      res.status(400).json({ message: error.message || "Failed to create reseller" });
+    }
+  });
+
+  app.put('/api/resellers/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertResellerSchema.partial().parse(req.body);
+      const reseller = await storage.updateReseller(id, validatedData);
+      res.json(reseller);
+    } catch (error: any) {
+      console.error("Error updating reseller:", error);
+      res.status(400).json({ message: error.message || "Failed to update reseller" });
+    }
+  });
+
+  app.delete('/api/resellers/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteReseller(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting reseller:", error);
+      res.status(500).json({ message: "Failed to delete reseller" });
+    }
+  });
+
+  // Domain routes
+  app.get('/api/domains', isAuthenticated, async (req, res) => {
+    try {
+      const domains = await storage.getDomains();
+      res.json(domains);
+    } catch (error) {
+      console.error("Error fetching domains:", error);
+      res.status(500).json({ message: "Failed to fetch domains" });
+    }
+  });
+
+  app.post('/api/domains', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertDomainSchema.parse(req.body);
+      const domain = await storage.createDomain(validatedData);
+      
+      // Auto-create SIP trunk for new domain
+      const sipTrunkData = {
+        domainId: domain.id,
+        name: `SIP-${domain.name}`,
+        aor: `sip:${domain.name}@${validatedData.netsapiensServer}`,
+        toHostTrans: validatedData.netsapiensServer,
+        reqHostTrans: validatedData.netsapiensServer,
+        authUser: domain.name,
+        authenticationKey: `auth_${Date.now()}`, // Generate auth key
+        status: "active" as const,
+      };
+      await storage.createSipTrunk(sipTrunkData);
+
+      res.status(201).json(domain);
+    } catch (error: any) {
+      console.error("Error creating domain:", error);
+      res.status(400).json({ message: error.message || "Failed to create domain" });
+    }
+  });
+
+  app.put('/api/domains/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertDomainSchema.partial().parse(req.body);
+      const domain = await storage.updateDomain(id, validatedData);
+      res.json(domain);
+    } catch (error: any) {
+      console.error("Error updating domain:", error);
+      res.status(400).json({ message: error.message || "Failed to update domain" });
+    }
+  });
+
+  app.delete('/api/domains/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteDomain(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting domain:", error);
+      res.status(500).json({ message: "Failed to delete domain" });
+    }
+  });
+
+  // WhatsApp Account routes
+  app.get('/api/whatsapp-accounts', isAuthenticated, async (req, res) => {
+    try {
+      const accounts = await storage.getWhatsappAccounts();
+      res.json(accounts);
+    } catch (error) {
+      console.error("Error fetching WhatsApp accounts:", error);
+      res.status(500).json({ message: "Failed to fetch WhatsApp accounts" });
+    }
+  });
+
+  app.post('/api/whatsapp-accounts', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertWhatsappAccountSchema.parse(req.body);
+      const account = await storage.createWhatsappAccount(validatedData);
+      res.status(201).json(account);
+    } catch (error: any) {
+      console.error("Error creating WhatsApp account:", error);
+      res.status(400).json({ message: error.message || "Failed to create WhatsApp account" });
+    }
+  });
+
+  app.put('/api/whatsapp-accounts/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertWhatsappAccountSchema.partial().parse(req.body);
+      const account = await storage.updateWhatsappAccount(id, validatedData);
+      res.json(account);
+    } catch (error: any) {
+      console.error("Error updating WhatsApp account:", error);
+      res.status(400).json({ message: error.message || "Failed to update WhatsApp account" });
+    }
+  });
+
+  app.delete('/api/whatsapp-accounts/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteWhatsappAccount(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting WhatsApp account:", error);
+      res.status(500).json({ message: "Failed to delete WhatsApp account" });
+    }
+  });
+
+  // WhatsApp Number routes
+  app.get('/api/whatsapp-numbers', isAuthenticated, async (req, res) => {
+    try {
+      const numbers = await storage.getWhatsappNumbers();
+      res.json(numbers);
+    } catch (error) {
+      console.error("Error fetching WhatsApp numbers:", error);
+      res.status(500).json({ message: "Failed to fetch WhatsApp numbers" });
+    }
+  });
+
+  app.post('/api/whatsapp-numbers', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertWhatsappNumberSchema.parse(req.body);
+      const number = await storage.createWhatsappNumber(validatedData);
+      res.status(201).json(number);
+    } catch (error: any) {
+      console.error("Error creating WhatsApp number:", error);
+      res.status(400).json({ message: error.message || "Failed to create WhatsApp number" });
+    }
+  });
+
+  app.put('/api/whatsapp-numbers/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertWhatsappNumberSchema.partial().parse(req.body);
+      const number = await storage.updateWhatsappNumber(id, validatedData);
+      res.json(number);
+    } catch (error: any) {
+      console.error("Error updating WhatsApp number:", error);
+      res.status(400).json({ message: error.message || "Failed to update WhatsApp number" });
+    }
+  });
+
+  app.delete('/api/whatsapp-numbers/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteWhatsappNumber(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting WhatsApp number:", error);
+      res.status(500).json({ message: "Failed to delete WhatsApp number" });
+    }
+  });
+
+  // NetSapiens Account routes
+  app.get('/api/netsapiens-accounts', isAuthenticated, async (req, res) => {
+    try {
+      const accounts = await storage.getNetsapiensAccounts();
+      res.json(accounts);
+    } catch (error) {
+      console.error("Error fetching NetSapiens accounts:", error);
+      res.status(500).json({ message: "Failed to fetch NetSapiens accounts" });
+    }
+  });
+
+  app.post('/api/netsapiens-accounts', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertNetsapiensAccountSchema.parse(req.body);
+      const account = await storage.createNetsapiensAccount(validatedData);
+      res.status(201).json(account);
+    } catch (error: any) {
+      console.error("Error creating NetSapiens account:", error);
+      res.status(400).json({ message: error.message || "Failed to create NetSapiens account" });
+    }
+  });
+
+  app.put('/api/netsapiens-accounts/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertNetsapiensAccountSchema.partial().parse(req.body);
+      const account = await storage.updateNetsapiensAccount(id, validatedData);
+      res.json(account);
+    } catch (error: any) {
+      console.error("Error updating NetSapiens account:", error);
+      res.status(400).json({ message: error.message || "Failed to update NetSapiens account" });
+    }
+  });
+
+  app.delete('/api/netsapiens-accounts/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteNetsapiensAccount(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting NetSapiens account:", error);
+      res.status(500).json({ message: "Failed to delete NetSapiens account" });
+    }
+  });
+
+  // NetSapiens Entity routes
+  app.get('/api/netsapiens-entities', isAuthenticated, async (req, res) => {
+    try {
+      const entities = await storage.getNetsapiensEntities();
+      res.json(entities);
+    } catch (error) {
+      console.error("Error fetching NetSapiens entities:", error);
+      res.status(500).json({ message: "Failed to fetch NetSapiens entities" });
+    }
+  });
+
+  app.post('/api/netsapiens-entities', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertNetsapiensEntitySchema.parse(req.body);
+      const entity = await storage.createNetsapiensEntity(validatedData);
+      res.status(201).json(entity);
+    } catch (error: any) {
+      console.error("Error creating NetSapiens entity:", error);
+      res.status(400).json({ message: error.message || "Failed to create NetSapiens entity" });
+    }
+  });
+
+  app.put('/api/netsapiens-entities/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertNetsapiensEntitySchema.partial().parse(req.body);
+      const entity = await storage.updateNetsapiensEntity(id, validatedData);
+      res.json(entity);
+    } catch (error: any) {
+      console.error("Error updating NetSapiens entity:", error);
+      res.status(400).json({ message: error.message || "Failed to update NetSapiens entity" });
+    }
+  });
+
+  app.delete('/api/netsapiens-entities/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteNetsapiensEntity(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting NetSapiens entity:", error);
+      res.status(500).json({ message: "Failed to delete NetSapiens entity" });
+    }
+  });
+
+  // SIP Trunk routes
+  app.get('/api/sip-trunks', isAuthenticated, async (req, res) => {
+    try {
+      const trunks = await storage.getSipTrunks();
+      res.json(trunks);
+    } catch (error) {
+      console.error("Error fetching SIP trunks:", error);
+      res.status(500).json({ message: "Failed to fetch SIP trunks" });
+    }
+  });
+
+  app.post('/api/sip-trunks', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertSipTrunkSchema.parse(req.body);
+      const trunk = await storage.createSipTrunk(validatedData);
+      res.status(201).json(trunk);
+    } catch (error: any) {
+      console.error("Error creating SIP trunk:", error);
+      res.status(400).json({ message: error.message || "Failed to create SIP trunk" });
+    }
+  });
+
+  app.put('/api/sip-trunks/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertSipTrunkSchema.partial().parse(req.body);
+      const trunk = await storage.updateSipTrunk(id, validatedData);
+      res.json(trunk);
+    } catch (error: any) {
+      console.error("Error updating SIP trunk:", error);
+      res.status(400).json({ message: error.message || "Failed to update SIP trunk" });
+    }
+  });
+
+  app.delete('/api/sip-trunks/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteSipTrunk(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting SIP trunk:", error);
+      res.status(500).json({ message: "Failed to delete SIP trunk" });
+    }
+  });
+
+  // Call Route routes
+  app.get('/api/call-routes', isAuthenticated, async (req, res) => {
+    try {
+      const routes = await storage.getCallRoutes();
+      res.json(routes);
+    } catch (error) {
+      console.error("Error fetching call routes:", error);
+      res.status(500).json({ message: "Failed to fetch call routes" });
+    }
+  });
+
+  app.post('/api/call-routes', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertCallRouteSchema.parse(req.body);
+      const route = await storage.createCallRoute(validatedData);
+      res.status(201).json(route);
+    } catch (error: any) {
+      console.error("Error creating call route:", error);
+      res.status(400).json({ message: error.message || "Failed to create call route" });
+    }
+  });
+
+  app.put('/api/call-routes/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertCallRouteSchema.partial().parse(req.body);
+      const route = await storage.updateCallRoute(id, validatedData);
+      res.json(route);
+    } catch (error: any) {
+      console.error("Error updating call route:", error);
+      res.status(400).json({ message: error.message || "Failed to update call route" });
+    }
+  });
+
+  app.delete('/api/call-routes/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCallRoute(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting call route:", error);
+      res.status(500).json({ message: "Failed to delete call route" });
+    }
+  });
+
+  // Mock Janus Gateway status endpoint
+  app.get('/api/janus/status', isAuthenticated, async (req, res) => {
+    try {
+      const sessions = await storage.getJanusGatewaySessions();
+      const activeSessions = sessions.filter(session => session.status === 'active');
+      
+      const status = {
+        health: "Excellent",
+        activeCalls: activeSessions.length,
+        cpuUsage: Math.floor(Math.random() * 20) + 5, // Random CPU usage 5-25%
+        plugins: [
+          { name: "SIP Gateway Plugin", status: "active" },
+          { name: "Video Room Plugin", status: "active" },
+          { name: "Streaming Plugin", status: "active" },
+        ]
+      };
+      
+      res.json(status);
+    } catch (error) {
+      console.error("Error fetching Janus status:", error);
+      res.status(500).json({ message: "Failed to fetch Janus Gateway status" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

@@ -1,0 +1,67 @@
+# Overview
+
+TeleRoute Pro is a comprehensive call routing platform that bridges WhatsApp Business communications with NetSapiens SIP infrastructure. The application enables businesses to manage multi-tenant call routing, domain configuration, and real-time communications through a modern web interface. It serves as a central hub for managing resellers, domains, WhatsApp Business accounts, NetSapiens entities, SIP trunks, and call routes with integration capabilities for Janus WebRTC Gateway.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+- **Framework**: React with TypeScript using Vite as the build tool
+- **UI Library**: Shadcn/ui components built on Radix UI primitives with Tailwind CSS for styling
+- **State Management**: TanStack Query (React Query) for server state management and caching
+- **Routing**: Wouter for client-side routing with authentication-based route protection
+- **Forms**: React Hook Form with Zod validation schemas for type-safe form handling
+- **Design System**: Material Design icons with a neutral color theme and CSS custom properties
+
+## Backend Architecture
+- **Runtime**: Node.js with Express.js framework using ES modules
+- **Language**: TypeScript with path aliases for clean imports
+- **Database ORM**: Drizzle ORM with PostgreSQL using Neon serverless database
+- **Session Management**: Express sessions with PostgreSQL store using connect-pg-simple
+- **Authentication**: Replit OAuth integration with OpenID Connect (OIDC)
+- **API Design**: RESTful endpoints with JSON request/response format
+- **Error Handling**: Centralized error middleware with proper HTTP status codes
+
+## Database Design
+- **Primary Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Schema Structure**: Hierarchical data model supporting multi-tenancy through resellers
+- **Key Entities**: Users, Resellers, Domains, WhatsApp Accounts/Numbers, NetSapiens Accounts/Entities, SIP Trunks, Call Routes, and Janus Gateway Sessions
+- **Relationships**: Proper foreign key constraints linking domains to resellers, routes to WhatsApp numbers and NetSapiens entities
+- **Session Storage**: Database-backed session storage for authentication persistence
+
+## Authentication & Authorization
+- **Provider**: Replit OAuth using OpenID Connect (OIDC) discovery
+- **Session Management**: Server-side sessions stored in PostgreSQL with configurable TTL
+- **Security**: HTTP-only secure cookies with CSRF protection
+- **User Management**: Automatic user creation/update on authentication with profile information storage
+
+# External Dependencies
+
+## Database Services
+- **Neon Database**: Serverless PostgreSQL database with WebSocket connections for real-time capabilities
+- **Connection Pooling**: @neondatabase/serverless with connection pooling for optimal performance
+
+## Authentication Services
+- **Replit OAuth**: OpenID Connect integration for user authentication
+- **Session Storage**: PostgreSQL-backed session management using connect-pg-simple
+
+## Third-Party Integrations
+- **WhatsApp Business API**: Integration for managing business accounts and phone numbers with webhook support
+- **NetSapiens Platform**: SIP-based communication platform integration for call routing and management
+- **Janus WebRTC Gateway**: Real-time communication gateway for WebRTC sessions and media handling
+
+## Frontend Libraries
+- **UI Components**: Radix UI primitives for accessible component foundation
+- **Styling**: Tailwind CSS with custom CSS properties for theming
+- **State Management**: TanStack Query for API state management with caching and synchronization
+- **Form Handling**: React Hook Form with @hookform/resolvers for Zod schema integration
+- **Icons**: Material Design icon system for consistent visual elements
+
+## Development Tools
+- **Build System**: Vite with React plugin and TypeScript support
+- **Database Migrations**: Drizzle Kit for schema management and migrations
+- **Code Quality**: TypeScript for type safety with strict configuration
+- **Development Experience**: Replit-specific plugins for enhanced development workflow
