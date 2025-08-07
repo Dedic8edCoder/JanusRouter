@@ -1,0 +1,97 @@
+The Janus WebRTC Gateway is a powerful, general-purpose WebRTC server designed to act as a lightweight, pluggable gateway between WebRTC and other protocols. Unlike application-specific servers (e.g., Jitsi, Zoom), Janus is highly modular and protocol-agnostic, making it ideal for building custom real-time communication solutions.
+
+🧠 Core Capabilities of Janus WebRTC Gateway
+🔌 1. Pluggable Plugin Architecture
+Janus is intentionally minimalist at its core. All features are implemented through plugins, allowing developers to build specific use cases without bloating the core.
+
+Built-in plugins include:
+
+Echo Test – For basic audio/video loopback testing.
+
+Streaming Plugin – Ingest/relay RTP streams or media files to WebRTC clients.
+
+Video Room – SFU (Selective Forwarding Unit) for multi-party video conferencing.
+
+SIP Gateway – Interconnects WebRTC and SIP infrastructure (e.g., Asterisk, FreeSWITCH).
+
+Text Room – WebRTC-based chat via DataChannel.
+
+Record & Play – Record WebRTC sessions and play them back.
+
+🎥 2. WebRTC Media Handling
+Janus natively supports:
+
+Video Codecs: VP8, VP9, H.264
+
+Audio Codecs: Opus, G.711, G.722, ISAC
+
+Data Channels: For real-time messaging or control signaling.
+
+Janus is designed for real-time, low-latency applications and supports:
+
+ICE, DTLS, SRTP for secure transport
+
+Trickle ICE and full ICE restart
+
+BUNDLE, RTCP muxing
+
+Simulcast (for adaptive bitrate video)
+
+📞 3. SIP Gateway Plugin
+Allows WebRTC users to:
+
+Register and make/receive calls via a SIP server.
+
+Use Janus as a WebRTC-to-SIP bridge, turning browsers into SIP softphones.
+
+Interoperate with VoIP systems (e.g., Asterisk, FreeSWITCH).
+
+Great for use cases like:
+
+Web-based contact center agents
+
+Browser-based softphones
+
+SIP interop for legacy PBX systems
+
+🖥️ 4. Streaming Plugin
+Broadcast RTP streams (e.g., from IP cameras or media servers) to WebRTC clients.
+
+Ingest files or live RTP (e.g., FFmpeg/OBS) and relay them via WebRTC.
+
+Record RTP streams for on-demand playback.
+
+🔄 5. Video Room (SFU)
+Supports multi-party video conferencing with bandwidth efficiency (single upstream, multiple downstream).
+
+Offers dynamic publishing/subscribing of audio/video streams.
+
+Scalable architecture for group calls, webinars, and e-learning.
+
+⚙️ 6. Extensive API Control
+Fully controlled via JSON API over WebSockets or HTTP.
+
+Each plugin provides its own API methods and events.
+
+Ideal for building custom UIs or logic, including:
+
+Call routing
+
+Recording triggers
+
+Conference moderation
+
+Live dashboards
+
+📡 7. Media Routing + Bridging
+Route media between different protocols and endpoints.
+
+Can be used to bridge WebRTC ↔ RTP ↔ SIP ↔ RTSP.
+
+Enables creative use cases like:
+
+WebRTC access to SIP trunks
+
+Browser view of CCTV IP cameras
+
+Bridging WebRTC calls from apps like WhatsApp (with hacks) to SIP systems.
