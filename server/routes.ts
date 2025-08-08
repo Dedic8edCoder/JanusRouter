@@ -464,6 +464,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NetSapiens integration routes
+  app.get('/api/netsapiens/domains/:resellerId', isAuthenticated, async (req, res) => {
+    try {
+      const { resellerId } = req.params;
+      
+      // Get reseller info with NetSapiens credentials
+      const reseller = await storage.getReseller(resellerId);
+      if (!reseller) {
+        return res.status(404).json({ message: "Reseller not found" });
+      }
+      
+      if (!reseller.netsapiensApiUrl || !reseller.netsapiensToken) {
+        return res.status(400).json({ message: "NetSapiens API credentials not configured for this reseller" });
+      }
+      
+      // Make API call to NetSapiens to fetch domains
+      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains`;
+      
+      const response = await fetch(netsapiensUrl, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${reseller.netsapiensToken}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        console.error(`NetSapiens API error: ${response.status} ${response.statusText}`);
+        return res.status(response.status).json({ 
+          message: `NetSapiens API error: ${response.statusText}` 
+        });
+      }
+      
+      const domains = await response.json();
+      res.json(domains);
+      
+    } catch (error) {
+      console.error("Error fetching NetSapiens domains:", error);
+      res.status(500).json({ message: "Failed to fetch domains from NetSapiens" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

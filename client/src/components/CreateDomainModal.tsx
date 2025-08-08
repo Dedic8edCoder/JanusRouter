@@ -19,6 +19,8 @@ interface CreateDomainModalProps {
 
 export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
   const { toast } = useToast();
+  const [selectedResellerId, setSelectedResellerId] = useState<string>("");
+  const [useManualInput, setUseManualInput] = useState(false);
   
   const form = useForm<InsertDomain>({
     resolver: zodResolver(insertDomainSchema),
@@ -34,6 +36,17 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
     queryKey: ["/api/resellers"],
     enabled: isOpen,
   });
+
+  // Fetch NetSapiens domains when reseller is selected
+  const { data: netsapiensDomains, isLoading: netsapiensLoading, error: netsapiensError } = useQuery({
+    queryKey: ["/api/netsapiens/domains", selectedResellerId],
+    enabled: !!selectedResellerId && !useManualInput,
+    retry: false,
+  });
+
+  // Check if selected reseller has NetSapiens integration
+  const selectedReseller = resellers?.find((r: any) => r.id === selectedResellerId);
+  const hasNetsapiensIntegration = selectedReseller && selectedReseller.netsapiensApiUrl && selectedReseller.netsapiensToken;
 
   const createDomainMutation = useMutation({
     mutationFn: async (data: InsertDomain) => {
@@ -96,6 +109,8 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
 
   const handleClose = () => {
     form.reset();
+    setSelectedResellerId("");
+    setUseManualInput(false);
     onClose();
   };
 
@@ -113,30 +128,22 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Domain Name *</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="demo.company.com"
-                      {...field}
-                      data-testid="input-domain-name"
-                      required
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
               name="resellerId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Reseller *</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value} required>
+                  <Select 
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      setSelectedResellerId(value);
+                      setUseManualInput(false);
+                      // Clear domain fields when reseller changes
+                      form.setValue("name", "");
+                      form.setValue("netsapiensDomainCode", "");
+                    }} 
+                    value={field.value} 
+                    required
+                  >
                     <FormControl>
                       <SelectTrigger data-testid="select-reseller">
                         <SelectValue placeholder="Select Reseller" />
@@ -144,7 +151,7 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
                     </FormControl>
                     <SelectContent>
                       {resellersLoading ? (
-                        <SelectItem value="" disabled>Loading resellers...</SelectItem>
+                        <div className="p-2 text-sm text-gray-500">Loading resellers...</div>
                       ) : resellers && resellers.length > 0 ? (
                         resellers.map((reseller: any) => (
                           <SelectItem key={reseller.id} value={reseller.id}>
@@ -162,6 +169,127 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
                 </FormItem>
               )}
             />
+
+            {/* NetSapiens Integration Status */}
+            {selectedResellerId && (
+              <div className="space-y-3">
+                {hasNetsapiensIntegration ? (
+                  <div className="bg-green-50 p-3 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <span className="material-icons text-green-600 text-sm">check_circle</span>
+                      <span className="text-sm text-green-800">NetSapiens integration available</span>
+                    </div>
+                    {!useManualInput && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setUseManualInput(true)}
+                        className="mt-2 text-xs"
+                      >
+                        Use manual input instead
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="bg-yellow-50 p-3 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <span className="material-icons text-yellow-600 text-sm">warning</span>
+                      <span className="text-sm text-yellow-800">No NetSapiens API credentials configured for this reseller</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Domain Selection */}
+            {selectedResellerId && hasNetsapiensIntegration && !useManualInput ? (
+              /* NetSapiens Domain Dropdown */
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>NetSapiens Domain *</FormLabel>
+                    <Select 
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        // Auto-set domain code from NetSapiens domain
+                        const selectedDomain = netsapiensDomains?.find((d: any) => d.domain === value);
+                        if (selectedDomain) {
+                          form.setValue("netsapiensDomainCode", selectedDomain.domain || value);
+                        }
+                      }} 
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-netsapiens-domain">
+                          <SelectValue placeholder="Select Domain from NetSapiens" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {netsapiensLoading ? (
+                          <div className="p-2 text-sm text-gray-500">Loading domains from NetSapiens...</div>
+                        ) : netsapiensError ? (
+                          <div className="p-2 text-sm text-red-600">
+                            Error loading domains. 
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              onClick={() => setUseManualInput(true)}
+                              className="h-auto p-0 text-red-600 underline"
+                            >
+                              Use manual input
+                            </Button>
+                          </div>
+                        ) : netsapiensDomains && netsapiensDomains.length > 0 ? (
+                          netsapiensDomains.map((domain: any) => (
+                            <SelectItem key={domain.domain || domain.name} value={domain.domain || domain.name}>
+                              {domain.domain || domain.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <div className="p-2 text-sm text-gray-500">
+                            No domains found in NetSapiens.
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              onClick={() => setUseManualInput(true)}
+                              className="h-auto p-0 text-blue-600 underline"
+                            >
+                              Use manual input
+                            </Button>
+                          </div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ) : (
+              /* Manual Domain Input */
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Domain Name *</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="demo.company.com"
+                        {...field}
+                        data-testid="input-domain-name"
+                        required
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             <FormField
               control={form.control}
