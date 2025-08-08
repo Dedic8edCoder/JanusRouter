@@ -8,8 +8,8 @@ const navigationItems = [
   { name: "WhatsApp Business", href: "/whatsapp", icon: "business" },
   { name: "Phone Numbers", href: "/whatsapp-numbers", icon: "phone", isSubItem: true },
   { name: "NetSapiens", href: "/netsapiens", icon: "phone" },
+  { name: "SIP Trunks", href: "/sip-trunks", icon: "settings_ethernet", isSubItem: true },
   { name: "Call Routes", href: "/routes", icon: "alt_route" },
-  { name: "SIP Trunks", href: "/sip-trunks", icon: "settings_ethernet" },
   { name: "Janus Gateway", href: "/janus", icon: "hub" },
 ];
 
