@@ -107,14 +107,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertDomainSchema.parse(req.body);
       const domain = await storage.createDomain(validatedData);
       
+      // Get reseller information to get NetSapiens server details
+      const reseller = await storage.getReseller(domain.resellerId);
+      let netsapiensServer = "netsapiens.default.com"; // Default fallback
+      
+      if (reseller && reseller.netsapiensApiUrl) {
+        // Extract server from API URL (e.g., from https://api.netsapiens.com/ns-api/ get api.netsapiens.com)
+        try {
+          const url = new URL(reseller.netsapiensApiUrl);
+          netsapiensServer = url.hostname;
+        } catch (e) {
+          // If URL parsing fails, use the domain name as server
+          netsapiensServer = domain.name;
+        }
+      }
+      
       // Auto-create SIP trunk for new domain
       const sipTrunkData = {
         domainId: domain.id,
-        name: `SIP-${domain.name}`,
-        aor: `sip:${domain.name}@${validatedData.netsapiensServer}`,
-        toHostTrans: validatedData.netsapiensServer,
-        reqHostTrans: validatedData.netsapiensServer,
-        authUser: domain.name,
+        name: `SIP-${domain.netsapiensDomainCode}`,
+        aor: `sip:${domain.netsapiensDomainCode}@${netsapiensServer}`,
+        toHostTrans: netsapiensServer,
+        reqHostTrans: netsapiensServer,
+        authUser: domain.netsapiensDomainCode,
         authenticationKey: `auth_${Date.now()}`, // Generate auth key
         status: "active" as const,
       };
