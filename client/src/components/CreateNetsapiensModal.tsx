@@ -1,14 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { insertNetsapiensAccountSchema, insertNetsapiensEntitySchema, type InsertNetsapiensAccount, type InsertNetsapiensEntity } from "@shared/schema";
+import { insertNetsapiensEntitySchema, type InsertNetsapiensEntity } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
@@ -19,65 +18,141 @@ interface CreateNetsapiensModalProps {
 
 type FormData = {
   domainId: string;
-  apiUrl: string;
-  clientId: string;
-  clientSecret: string;
-  username: string;
+  accountId: string;
   entityType: string;
-  entityName: string;
-  entityId: string;
+  selectedEntityId: string;
+};
+
+type NetSapiensUser = {
+  user: string;
+  'name-first-name': string;
+  'name-last-name': string;
   email?: string;
-  phoneNumber?: string;
+};
+
+type NetSapiensAutoAttendant = {
+  user: string;
+  'attendant-name': string;
 };
 
 export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModalProps) {
   const { toast } = useToast();
+  const [availableEntities, setAvailableEntities] = useState<any[]>([]);
+  const [isLoadingEntities, setIsLoadingEntities] = useState(false);
   
   const form = useForm<FormData>({
     defaultValues: {
       domainId: "",
-      apiUrl: "",
-      clientId: "",
-      clientSecret: "",
-      username: "",
+      accountId: "",
       entityType: "user",
-      entityName: "",
-      entityId: "",
-      email: "",
-      phoneNumber: "",
+      selectedEntityId: "",
     },
   });
 
-  const { data: domains, isLoading: domainsLoading } = useQuery({
+  const { data: domains = [], isLoading: domainsLoading } = useQuery<any[]>({
     queryKey: ["/api/domains"],
     enabled: isOpen,
   });
 
-  const entityType = form.watch("entityType");
+  const { data: netsapiensAccounts = [], isLoading: accountsLoading } = useQuery<any[]>({
+    queryKey: ["/api/netsapiens-accounts"],
+    enabled: isOpen,
+  });
+
+  const selectedDomainId = form.watch("domainId");
+  const selectedEntityType = form.watch("entityType");
+
+  // Function to fetch available entities from NetSapiens API
+  const fetchAvailableEntities = async (domainId: string, entityType: string) => {
+    if (!domainId || !entityType) return;
+    
+    setIsLoadingEntities(true);
+    try {
+      let apiEndpoint = "";
+      if (entityType === "user") {
+        apiEndpoint = `/api/netsapiens/users/${domainId}`;
+      } else if (entityType === "auto_attendant") {
+        apiEndpoint = `/api/netsapiens/auto-attendants/${domainId}`;
+      }
+      
+      if (apiEndpoint) {
+        const response = await apiRequest("GET", apiEndpoint);
+        const entities = await response.json();
+        setAvailableEntities(entities || []);
+        
+        if (entities && entities.length === 0) {
+          toast({
+            title: "No Entities Found",
+            description: `No ${entityType === 'user' ? 'users' : 'auto attendants'} found for this domain`,
+            variant: "destructive",
+          });
+        }
+      }
+    } catch (error: any) {
+      console.error('Error fetching NetSapiens entities:', error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to fetch available entities",
+        variant: "destructive",
+      });
+      setAvailableEntities([]);
+    } finally {
+      setIsLoadingEntities(false);
+    }
+  };
+
+  // Effect to fetch entities when domain or entity type changes
+  useEffect(() => {
+    if (selectedDomainId && selectedEntityType) {
+      form.setValue('selectedEntityId', ''); // Reset selected entity
+      fetchAvailableEntities(selectedDomainId, selectedEntityType);
+    } else {
+      setAvailableEntities([]);
+    }
+  }, [selectedDomainId, selectedEntityType, form]);
+
+  // Function to find NetSapiens account for selected domain
+  const getAccountForDomain = (domainId: string) => {
+    if (!netsapiensAccounts || !domainId) return null;
+    return netsapiensAccounts.find((account: any) => account.domainId === domainId);
+  };
 
   const createNetsapiensMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      // First create the NetSapiens account
-      const accountData: InsertNetsapiensAccount = {
-        domainId: data.domainId,
-        apiUrl: data.apiUrl,
-        clientId: data.clientId,
-        clientSecret: data.clientSecret,
-        username: data.username,
-        status: "active",
-      };
+      // Find the selected entity data
+      const selectedEntity = availableEntities.find(entity => {
+        if (selectedEntityType === 'user') {
+          return entity.user === data.selectedEntityId;
+        } else if (selectedEntityType === 'auto_attendant') {
+          return entity.user === data.selectedEntityId;
+        }
+        return false;
+      });
 
-      const accountResponse = await apiRequest("POST", "/api/netsapiens-accounts", accountData);
-      const account = await accountResponse.json();
+      if (!selectedEntity) {
+        throw new Error('Selected entity not found');
+      }
 
-      // Then create the entity
+      // Find or get the NetSapiens account for this domain
+      let accountId = data.accountId;
+      if (!accountId) {
+        const account = getAccountForDomain(data.domainId);
+        if (!account) {
+          throw new Error('No NetSapiens account found for this domain. Please configure NetSapiens account first.');
+        }
+        accountId = account.id;
+      }
+
+      // Create the entity with data from NetSapiens API
       const entityData: InsertNetsapiensEntity = {
-        accountId: account.id,
-        entityType: data.entityType as "user" | "auto_attendant" | "call_queue",
-        entityId: data.entityId,
-        name: data.entityName,
-        email: data.email || undefined,
-        phoneNumber: data.phoneNumber || undefined,
+        accountId: accountId,
+        entityType: selectedEntityType as "user" | "auto_attendant" | "call_queue",
+        entityId: selectedEntity.user,
+        name: selectedEntityType === 'user' 
+          ? `${selectedEntity['name-first-name']} ${selectedEntity['name-last-name']}`.trim()
+          : selectedEntity['attendant-name'],
+        email: selectedEntity.email || undefined,
+        phoneNumber: undefined,
         status: "active",
       };
 
@@ -85,14 +160,14 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
       return entityResponse.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/netsapiens-accounts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/netsapiens-entities"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
       toast({
         title: "Success",
-        description: "NetSapiens account and entity created successfully",
+        description: "NetSapiens entity created successfully",
       });
       form.reset();
+      setAvailableEntities([]);
       onClose();
     },
     onError: (error: Error) => {
@@ -109,24 +184,43 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
       }
       toast({
         title: "Error",
-        description: "Failed to create NetSapiens account",
+        description: error.message || "Failed to create NetSapiens entity",
         variant: "destructive",
       });
     },
   });
 
   const onSubmit = (data: FormData) => {
+    if (!data.selectedEntityId) {
+      toast({
+        title: "Validation Error",
+        description: "Please select an entity from the list",
+        variant: "destructive",
+      });
+      return;
+    }
     createNetsapiensMutation.mutate(data);
   };
 
   const handleClose = () => {
     form.reset();
+    setAvailableEntities([]);
     onClose();
+  };
+
+  // Format entity display text
+  const formatEntityDisplay = (entity: any, entityType: string) => {
+    if (entityType === 'user') {
+      return `${entity.user} - ${entity['name-first-name']} ${entity['name-last-name']}`;
+    } else if (entityType === 'auto_attendant') {
+      return `${entity.user} - ${entity['attendant-name']}`;
+    }
+    return entity.user;
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[700px]" data-testid="modal-create-netsapiens">
+      <DialogContent className="sm:max-w-[600px]" data-testid="modal-create-netsapiens">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <span className="material-icons text-primary">phone</span>
@@ -141,7 +235,7 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
               name="domainId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Domain</FormLabel>
+                  <FormLabel>Domain <span className="text-red-500">*</span></FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger data-testid="select-netsapiens-domain">
@@ -161,204 +255,108 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="apiUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>NetSapiens API URL</FormLabel>
+            <FormField
+              control={form.control}
+              name="entityType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Entity Type <span className="text-red-500">*</span></FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value} disabled={!selectedDomainId}>
                     <FormControl>
-                      <Input
-                        placeholder="https://api.netsapiens.com"
-                        {...field}
-                        data-testid="input-api-url"
-                      />
+                      <SelectTrigger data-testid="select-entity-type">
+                        <SelectValue placeholder={
+                          !selectedDomainId ? "Select domain first" : "Select Entity Type"
+                        } />
+                      </SelectTrigger>
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    <SelectContent>
+                      <SelectItem value="user">User</SelectItem>
+                      <SelectItem value="auto_attendant">Auto Attendant</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                control={form.control}
-                name="username"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Username</FormLabel>
+            <FormField
+              control={form.control}
+              name="selectedEntityId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Available {selectedEntityType === 'user' ? 'Users' : 'Auto Attendants'} <span className="text-red-500">*</span>
+                  </FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    disabled={!selectedDomainId || !selectedEntityType || isLoadingEntities}
+                  >
                     <FormControl>
-                      <Input
-                        placeholder="NetSapiens username"
-                        {...field}
-                        data-testid="input-username"
-                      />
+                      <SelectTrigger data-testid="select-netsapiens-entity">
+                        <SelectValue placeholder={
+                          isLoadingEntities 
+                            ? `Loading ${selectedEntityType === 'user' ? 'users' : 'auto attendants'}...`
+                            : !selectedDomainId || !selectedEntityType
+                            ? "Select domain and entity type first"
+                            : availableEntities.length === 0
+                            ? `No ${selectedEntityType === 'user' ? 'users' : 'auto attendants'} available`
+                            : `Select ${selectedEntityType === 'user' ? 'user' : 'auto attendant'}`
+                        } />
+                      </SelectTrigger>
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="clientId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Client ID</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="NetSapiens client ID"
-                        {...field}
-                        data-testid="input-client-id"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="clientSecret"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Client Secret</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="NetSapiens client secret"
-                        {...field}
-                        data-testid="input-client-secret"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="border-t pt-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Entity Configuration</h3>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="entityType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Entity Type</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-entity-type">
-                            <SelectValue placeholder="Select Entity Type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="user">User</SelectItem>
-                          <SelectItem value="auto_attendant">Auto Attendant</SelectItem>
-                          <SelectItem value="call_queue">Call Queue</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
+                    <SelectContent>
+                      {availableEntities.map((entity: any, index: number) => (
+                        <SelectItem key={`${entity.user}-${index}`} value={entity.user}>
+                          {formatEntityDisplay(entity, selectedEntityType)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {isLoadingEntities && (
+                    <div className="flex items-center space-x-2 mt-1">
+                      <span className="material-icons animate-spin text-sm text-gray-500">refresh</span>
+                      <span className="text-sm text-gray-500">
+                        Fetching available {selectedEntityType === 'user' ? 'users' : 'auto attendants'} from NetSapiens...
+                      </span>
+                    </div>
                   )}
-                />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <FormField
-                  control={form.control}
-                  name="entityId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Entity ID</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="NetSapiens entity ID"
-                          {...field}
-                          data-testid="input-entity-id"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 mt-4">
-                <FormField
-                  control={form.control}
-                  name="entityName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Entity Name</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={
-                            entityType === "user" ? "User Name" :
-                            entityType === "auto_attendant" ? "Auto Attendant Name" :
-                            "Call Queue Name"
-                          }
-                          {...field}
-                          data-testid="input-entity-name"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {entityType === "user" && (
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email (Optional)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="user@domain.com"
-                            {...field}
-                            data-testid="input-entity-email"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
-              </div>
-
-              <FormField
-                control={form.control}
-                name="phoneNumber"
-                render={({ field }) => (
-                  <FormItem className="mt-4">
-                    <FormLabel>Phone Number (Optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="+1-555-0123"
-                        {...field}
-                        data-testid="input-entity-phone"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <div className="flex items-start space-x-3">
-                <span className="material-icons text-primary mt-0.5">info</span>
-                <div>
-                  <h4 className="text-sm font-medium text-primary">NetSapiens Integration</h4>
-                  <p className="text-sm text-blue-700 mt-1">
-                    This will create a NetSapiens account connection and add the specified entity. Make sure your API credentials are valid.
-                  </p>
+            {/* Display selected entity details */}
+            {selectedDomainId && selectedEntityType && availableEntities.length > 0 && (
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <div className="flex items-start space-x-3">
+                  <span className="material-icons text-blue-600 mt-0.5">info</span>
+                  <div>
+                    <h4 className="text-sm font-medium text-blue-800">Entity Selection</h4>
+                    <p className="text-sm text-blue-700 mt-1">
+                      Select a {selectedEntityType === 'user' ? 'user' : 'auto attendant'} from your NetSapiens domain "{domains?.find((d: any) => d.id === selectedDomainId)?.name}".
+                      {selectedEntityType === 'user' && ' Format: Extension - First Last'}
+                      {selectedEntityType === 'auto_attendant' && ' Format: Extension - Attendant Name'}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
+
+            {/* Show message if no NetSapiens account exists for domain */}
+            {selectedDomainId && !getAccountForDomain(selectedDomainId) && (
+              <div className="bg-yellow-50 p-4 rounded-lg">
+                <div className="flex items-start space-x-3">
+                  <span className="material-icons text-yellow-600 mt-0.5">warning</span>
+                  <div>
+                    <h4 className="text-sm font-medium text-yellow-800">NetSapiens Account Required</h4>
+                    <p className="text-sm text-yellow-700 mt-1">
+                      No NetSapiens account found for this domain. The system will use the reseller's NetSapiens credentials.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="flex justify-end space-x-3 pt-4">
               <Button
@@ -371,11 +369,11 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
               </Button>
               <Button
                 type="submit"
-                disabled={createNetsapiensMutation.isPending}
+                disabled={createNetsapiensMutation.isPending || !form.watch('selectedEntityId')}
                 className="bg-primary hover:bg-blue-700 text-white"
                 data-testid="button-submit-netsapiens"
               >
-                {createNetsapiensMutation.isPending ? "Creating..." : "Add NetSapiens Entity"}
+                {createNetsapiensMutation.isPending ? "Adding..." : "Add Entity"}
               </Button>
             </div>
           </form>
