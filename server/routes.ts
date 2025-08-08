@@ -255,6 +255,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test WhatsApp Business API
+  app.post('/api/whatsapp/test-api', isAuthenticated, async (req, res) => {
+    try {
+      const { businessId, apiKey } = req.body;
+      
+      if (!businessId || !apiKey) {
+        return res.status(400).json({ message: "Business ID and API Key are required" });
+      }
+
+      // WhatsApp Business API endpoint to get phone numbers
+      const whatsappApiUrl = `https://graph.facebook.com/v18.0/${businessId}/phone_numbers`;
+      
+      const response = await fetch(whatsappApiUrl, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('WhatsApp API error:', errorData);
+        return res.status(response.status).json({ 
+          message: `WhatsApp API Error: ${errorData.error?.message || response.statusText}`,
+          error: errorData
+        });
+      }
+
+      const data = await response.json();
+      res.json({ 
+        success: true, 
+        phoneNumbers: data.data || [],
+        message: `Found ${data.data?.length || 0} phone numbers`
+      });
+    } catch (error: any) {
+      console.error("Error testing WhatsApp API:", error);
+      res.status(500).json({ 
+        message: "Failed to test WhatsApp API connection",
+        error: error.message 
+      });
+    }
+  });
+
   // NetSapiens Account routes
   app.get('/api/netsapiens-accounts', isAuthenticated, async (req, res) => {
     try {

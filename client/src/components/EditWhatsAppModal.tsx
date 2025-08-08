@@ -16,6 +16,7 @@ interface WhatsAppAccount {
   id: string;
   domainId: string;
   businessName: string;
+  businessId?: string;
   apiKey: string;
   webhookUrl?: string;
   status: string;
@@ -31,12 +32,14 @@ interface EditWhatsAppModalProps {
 export function EditWhatsAppModal({ isOpen, onClose, account }: EditWhatsAppModalProps) {
   const { toast } = useToast();
   const [isGeneratingWebhook, setIsGeneratingWebhook] = useState(false);
+  const [isTestingAPI, setIsTestingAPI] = useState(false);
   
   const form = useForm<InsertWhatsappAccount>({
     resolver: zodResolver(insertWhatsappAccountSchema),
     defaultValues: {
       domainId: "",
       businessName: "",
+      businessId: "",
       apiKey: "",
       webhookUrl: "",
       status: "active",
@@ -49,6 +52,7 @@ export function EditWhatsAppModal({ isOpen, onClose, account }: EditWhatsAppModa
       form.reset({
         domainId: account.domainId,
         businessName: account.businessName,
+        businessId: account.businessId || "",
         apiKey: account.apiKey,
         webhookUrl: account.webhookUrl || "",
         status: account.status,
@@ -122,6 +126,53 @@ export function EditWhatsAppModal({ isOpen, onClose, account }: EditWhatsAppModa
       title: "Success",
       description: "Webhook URL generated successfully",
     });
+  };
+
+  const testWhatsAppAPI = async () => {
+    const businessId = form.getValues('businessId');
+    const apiKey = form.getValues('apiKey');
+    
+    if (!businessId || !apiKey) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter both Business ID and API Key before testing",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsTestingAPI(true);
+    try {
+      const response = await apiRequest("POST", "/api/whatsapp/test-api", {
+        businessId,
+        apiKey
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        const phoneNumbers = result.phoneNumbers.map((num: any) => 
+          `${num.display_phone_number} (${num.verified_name || 'Unnamed'})`
+        ).join(', ');
+        
+        toast({
+          title: "WhatsApp API Test Successful",
+          description: result.phoneNumbers.length > 0 
+            ? `Found ${result.phoneNumbers.length} phone numbers: ${phoneNumbers}`
+            : "Connection successful, but no phone numbers found",
+        });
+      } else {
+        throw new Error(result.message || 'API test failed');
+      }
+    } catch (error: any) {
+      console.error('WhatsApp API test error:', error);
+      toast({
+        title: "WhatsApp API Test Failed",
+        description: error.message || "Failed to test WhatsApp Business API connection",
+        variant: "destructive",
+      });
+    } finally {
+      setIsTestingAPI(false);
+    }
   };
 
   const copyWebhookUrl = async () => {
@@ -218,18 +269,60 @@ export function EditWhatsAppModal({ isOpen, onClose, account }: EditWhatsAppModa
 
             <FormField
               control={form.control}
+              name="businessId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>WhatsApp Business ID</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Enter WhatsApp Business ID"
+                      {...field}
+                      value={field.value || ""}
+                      data-testid="input-business-id"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
               name="apiKey"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>WhatsApp API Key *</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      placeholder="Enter WhatsApp Business API key"
-                      {...field}
-                      data-testid="input-api-key"
-                    />
-                  </FormControl>
+                  <div className="space-y-2">
+                    <div className="flex space-x-2">
+                      <FormControl>
+                        <Input
+                          type="password"
+                          placeholder="Enter WhatsApp Business API key"
+                          {...field}
+                          data-testid="input-api-key"
+                          className="flex-1"
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={testWhatsAppAPI}
+                        disabled={isTestingAPI || !form.getValues('businessId') || !form.getValues('apiKey')}
+                        className="shrink-0"
+                        data-testid="button-test-api"
+                      >
+                        {isTestingAPI ? (
+                          <span className="material-icons animate-spin text-sm">refresh</span>
+                        ) : (
+                          <span className="material-icons text-sm">api</span>
+                        )}
+                        Test API
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-600">
+                      Test the WhatsApp Business API connection and view available phone numbers.
+                    </p>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

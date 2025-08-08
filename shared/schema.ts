@@ -64,6 +64,7 @@ export const whatsappAccounts = pgTable("whatsapp_accounts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   domainId: varchar("domain_id").references(() => domains.id).notNull(),
   businessName: varchar("business_name").notNull(),
+  businessId: varchar("business_id"),
   apiKey: varchar("api_key").notNull(),
   webhookUrl: varchar("webhook_url"),
   status: varchar("status").notNull().default("active"), // active, inactive, pending
