@@ -589,6 +589,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Make API call to NetSapiens to fetch users for the domain
       const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${domain.netsapiensDomainCode}/users`;
       
+      console.log(`[DEBUG] NetSapiens Users API call:`, {
+        resellerId: domain.resellerId,
+        domainId: domainId,
+        netsapiensApiUrl: reseller.netsapiensApiUrl,
+        domainCode: domain.netsapiensDomainCode,
+        constructedUrl: netsapiensUrl,
+        hasToken: !!reseller.netsapiensToken
+      });
+      
       const response = await fetch(netsapiensUrl, {
         method: 'GET',
         headers: {
@@ -600,6 +609,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!response.ok) {
         console.error(`NetSapiens Users API error: ${response.status} ${response.statusText}`);
+        console.error(`URL that failed: ${netsapiensUrl}`);
         return res.status(response.status).json({ 
           message: `NetSapiens API error: ${response.statusText}` 
         });
@@ -637,6 +647,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Make API call to NetSapiens to fetch auto attendants for the domain
       const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${domain.netsapiensDomainCode}/auto-attendants`;
       
+      console.log(`[DEBUG] NetSapiens Auto Attendants API call:`, {
+        resellerId: domain.resellerId,
+        domainId: domainId,
+        netsapiensApiUrl: reseller.netsapiensApiUrl,
+        domainCode: domain.netsapiensDomainCode,
+        constructedUrl: netsapiensUrl,
+        hasToken: !!reseller.netsapiensToken
+      });
+      
       const response = await fetch(netsapiensUrl, {
         method: 'GET',
         headers: {
@@ -648,6 +667,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!response.ok) {
         console.error(`NetSapiens Auto Attendants API error: ${response.status} ${response.statusText}`);
+        console.error(`URL that failed: ${netsapiensUrl}`);
         return res.status(response.status).json({ 
           message: `NetSapiens API error: ${response.statusText}` 
         });
@@ -685,6 +705,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Make API call to NetSapiens to fetch call queues for the domain
       const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${domain.netsapiensDomainCode}/call-queues`;
       
+      console.log(`[DEBUG] NetSapiens Call Queues API call:`, {
+        resellerId: domain.resellerId,
+        domainId: domainId,
+        netsapiensApiUrl: reseller.netsapiensApiUrl,
+        domainCode: domain.netsapiensDomainCode,
+        constructedUrl: netsapiensUrl,
+        hasToken: !!reseller.netsapiensToken
+      });
+      
       const response = await fetch(netsapiensUrl, {
         method: 'GET',
         headers: {
@@ -696,6 +725,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!response.ok) {
         console.error(`NetSapiens Call Queues API error: ${response.status} ${response.statusText}`);
+        console.error(`URL that failed: ${netsapiensUrl}`);
         return res.status(response.status).json({ 
           message: `NetSapiens API error: ${response.statusText}` 
         });
