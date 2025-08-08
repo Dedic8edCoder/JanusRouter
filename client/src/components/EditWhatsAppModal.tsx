@@ -67,7 +67,7 @@ export function EditWhatsAppModal({ isOpen, onClose, account }: EditWhatsAppModa
 
   const updateAccountMutation = useMutation({
     mutationFn: async (data: InsertWhatsappAccount) => {
-      const response = await apiRequest(`/api/whatsapp-accounts/${account?.id}`, "PUT", data);
+      const response = await apiRequest("PUT", `/api/whatsapp-accounts/${account?.id}`, data);
       return response.json();
     },
     onSuccess: () => {
