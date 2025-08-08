@@ -98,9 +98,10 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
         }, 500);
         return;
       }
+      console.error("WhatsApp account creation error:", error);
       toast({
         title: "Error",
-        description: "Failed to create WhatsApp Business account",
+        description: error.message || "Failed to create WhatsApp Business account",
         variant: "destructive",
       });
     },
@@ -208,6 +209,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
   };
 
   const onSubmit = (data: FormData) => {
+    console.log("Form data being submitted:", data);
     createWhatsAppMutation.mutate(data);
   };
 

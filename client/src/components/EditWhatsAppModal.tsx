@@ -92,9 +92,10 @@ export function EditWhatsAppModal({ isOpen, onClose, account }: EditWhatsAppModa
         }, 500);
         return;
       }
+      console.error("WhatsApp account update error:", error);
       toast({
         title: "Error",
-        description: "Failed to update WhatsApp Business account",
+        description: error.message || "Failed to update WhatsApp Business account",
         variant: "destructive",
       });
     },
@@ -202,6 +203,7 @@ export function EditWhatsAppModal({ isOpen, onClose, account }: EditWhatsAppModa
   };
 
   const onSubmit = (data: InsertWhatsappAccount) => {
+    console.log("Form data being submitted:", data);
     updateAccountMutation.mutate(data);
   };
 
