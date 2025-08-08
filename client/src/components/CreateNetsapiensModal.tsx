@@ -134,12 +134,21 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
           return entity.user === data.selectedEntityId;
         } else if (selectedEntityType === 'auto_attendant') {
           return entity.user === data.selectedEntityId;
+        } else if (selectedEntityType === 'call_queue') {
+          return entity.callqueue === data.selectedEntityId;
         }
         return false;
       });
 
+      console.log('[DEBUG] Entity selection:', {
+        selectedEntityType,
+        selectedEntityId: data.selectedEntityId,
+        availableEntities,
+        selectedEntity
+      });
+
       if (!selectedEntity) {
-        throw new Error('Selected entity not found');
+        throw new Error(`Selected ${selectedEntityType} entity not found`);
       }
 
       // Find or get the NetSapiens account for this domain
@@ -166,6 +175,13 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
         phoneNumber: undefined,
         status: "active",
       };
+
+      console.log('[DEBUG] Creating NetSapiens entity:', {
+        formData: data,
+        entityData,
+        selectedEntityType,
+        selectedEntity
+      });
 
       const entityResponse = await apiRequest("POST", "/api/netsapiens-entities", entityData);
       return entityResponse.json();
