@@ -23,8 +23,6 @@ type FormData = {
   businessId: string;
   apiKey: string;
   webhookUrl: string;
-  phoneNumber: string;
-  displayName: string;
 };
 
 export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProps) {
@@ -39,8 +37,6 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
       businessId: "",
       apiKey: "",
       webhookUrl: "",
-      phoneNumber: "",
-      displayName: "",
     },
   });
 
@@ -51,7 +47,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
 
   const createWhatsAppMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      // First create the WhatsApp account
+      // Create only the WhatsApp account
       const accountData: InsertWhatsappAccount = {
         domainId: data.domainId,
         businessName: data.businessName,
@@ -62,26 +58,14 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
       };
 
       const accountResponse = await apiRequest("POST", "/api/whatsapp-accounts", accountData);
-      const account = await accountResponse.json();
-
-      // Then create the phone number
-      const numberData: InsertWhatsappNumber = {
-        accountId: account.id,
-        phoneNumber: data.phoneNumber,
-        displayName: data.displayName || undefined,
-        status: "active",
-      };
-
-      const numberResponse = await apiRequest("POST", "/api/whatsapp-numbers", numberData);
-      return numberResponse.json();
+      return accountResponse.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/whatsapp-accounts"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/whatsapp-numbers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
       toast({
         title: "Success",
-        description: "WhatsApp Business account and phone number created successfully",
+        description: "WhatsApp Business account created successfully",
       });
       form.reset();
       onClose();
@@ -293,42 +277,8 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
 
             <div className="grid grid-cols-2 gap-4">
 
-              <FormField
-                control={form.control}
-                name="phoneNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone Number</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="+1-555-0123"
-                        {...field}
-                        data-testid="input-phone-number"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
 
-            <FormField
-              control={form.control}
-              name="displayName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Display Name (Optional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Enter display name"
-                      {...field}
-                      data-testid="input-display-name"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
             <FormField
               control={form.control}
