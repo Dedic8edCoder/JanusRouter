@@ -130,20 +130,17 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
     mutationFn: async (data: FormData) => {
       // Find the selected entity data
       const selectedEntity = availableEntities.find(entity => {
-        if (selectedEntityType === 'user') {
-          return entity.user === data.selectedEntityId;
-        } else if (selectedEntityType === 'auto_attendant') {
-          return entity.user === data.selectedEntityId;
-        } else if (selectedEntityType === 'call_queue') {
-          return entity.callqueue === data.selectedEntityId;
-        }
-        return false;
+        const entityKey = selectedEntityType === 'call_queue' ? entity.callqueue : entity.user;
+        return entityKey === data.selectedEntityId;
       });
 
       console.log('[DEBUG] Entity selection:', {
         selectedEntityType,
         selectedEntityId: data.selectedEntityId,
-        availableEntities,
+        availableEntities: availableEntities.map(e => ({
+          key: selectedEntityType === 'call_queue' ? e.callqueue : e.user,
+          display: formatEntityDisplay(e, selectedEntityType)
+        })),
         selectedEntity
       });
 
@@ -151,19 +148,16 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
         throw new Error(`Selected ${selectedEntityType} entity not found`);
       }
 
-      // Find or get the NetSapiens account for this domain
+      // Get NetSapiens account for this domain (optional)
       let accountId = data.accountId;
       if (!accountId) {
         const account = getAccountForDomain(data.domainId);
-        if (!account) {
-          throw new Error('No NetSapiens account found for this domain. Please configure NetSapiens account first.');
-        }
-        accountId = account.id;
+        accountId = account?.id || null; // Make account optional
       }
 
       // Create the entity with data from NetSapiens API
       const entityData: InsertNetsapiensEntity = {
-        accountId: accountId,
+        accountId: accountId || undefined, // Allow undefined account ID
         entityType: selectedEntityType as "user" | "auto_attendant" | "call_queue",
         entityId: selectedEntityType === 'call_queue' ? selectedEntity.callqueue : selectedEntity.user,
         name: selectedEntityType === 'user' 
@@ -382,13 +376,13 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
 
             {/* Show message if no NetSapiens account exists for domain */}
             {selectedDomainId && !getAccountForDomain(selectedDomainId) && (
-              <div className="bg-yellow-50 p-4 rounded-lg">
+              <div className="bg-blue-50 p-4 rounded-lg">
                 <div className="flex items-start space-x-3">
-                  <span className="material-icons text-yellow-600 mt-0.5">warning</span>
+                  <span className="material-icons text-blue-600 mt-0.5">info</span>
                   <div>
-                    <h4 className="text-sm font-medium text-yellow-800">NetSapiens Account Required</h4>
-                    <p className="text-sm text-yellow-700 mt-1">
-                      No NetSapiens account found for this domain. The system will use the reseller's NetSapiens credentials.
+                    <h4 className="text-sm font-medium text-blue-800">NetSapiens Account</h4>
+                    <p className="text-sm text-blue-700 mt-1">
+                      No NetSapiens account configured for this domain. The entity will be created without account association.
                     </p>
                   </div>
                 </div>
