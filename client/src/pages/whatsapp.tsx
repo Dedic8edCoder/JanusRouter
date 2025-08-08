@@ -135,7 +135,7 @@ export default function WhatsApp() {
                       Domain
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      API Key ID
+                      Reseller
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
@@ -154,7 +154,7 @@ export default function WhatsApp() {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {whatsappAccounts && whatsappAccounts.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-6 py-12 text-center">
+                      <td colSpan={6} className="px-6 py-12 text-center">
                         <div className="flex flex-col items-center">
                           <span className="material-icons text-gray-400 text-4xl mb-2">business</span>
                           <h3 className="text-lg font-medium text-gray-900 mb-1">No Business Accounts</h3>
@@ -178,16 +178,14 @@ export default function WhatsApp() {
                             <span className="material-icons text-green-600 mr-2">business</span>
                             <div>
                               <div className="text-sm font-medium text-gray-900">{account.businessName}</div>
-                              <div className="text-sm text-gray-500">{account.id}</div>
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">{account.domain?.name || 'Unknown Domain'}</div>
-                          <div className="text-sm text-gray-500">{account.domain?.reseller?.name || 'Unknown Reseller'}</div>
+                          <div className="text-sm text-gray-900">{account.domain?.domainName || account.domain?.name || 'Unknown Domain'}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900 font-mono">{account.apiKeyId || '-'}</div>
+                          <div className="text-sm text-gray-900">{account.domain?.reseller?.name || 'Unknown Reseller'}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
