@@ -157,7 +157,7 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
 
       // Create the entity with data from NetSapiens API
       const entityData: InsertNetsapiensEntity = {
-        accountId: accountId || undefined, // Allow undefined account ID
+        accountId: accountId || null, // Allow null account ID
         entityType: selectedEntityType as "user" | "auto_attendant" | "call_queue",
         entityId: selectedEntityType === 'call_queue' ? selectedEntity.callqueue : selectedEntity.user,
         name: selectedEntityType === 'user' 

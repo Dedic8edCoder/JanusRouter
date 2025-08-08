@@ -99,7 +99,7 @@ export const netsapiensAccounts = pgTable("netsapiens_accounts", {
 // NetSapiens entities (users, auto attendants, call queues)
 export const netsapiensEntities = pgTable("netsapiens_entities", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  accountId: varchar("account_id").references(() => netsapiensAccounts.id).notNull(),
+  accountId: varchar("account_id").references(() => netsapiensAccounts.id),
   entityType: varchar("entity_type").notNull(), // user, auto_attendant, call_queue
   entityId: varchar("entity_id").notNull(), // NetSapiens entity ID
   name: varchar("name").notNull(),
