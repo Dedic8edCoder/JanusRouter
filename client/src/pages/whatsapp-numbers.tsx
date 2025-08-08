@@ -22,7 +22,7 @@ export default function WhatsAppNumbers() {
 
   const deleteNumberMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/whatsapp-numbers/${id}`, "DELETE");
+      await apiRequest("DELETE", `/api/whatsapp-numbers/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/whatsapp-numbers"] });
@@ -44,9 +44,10 @@ export default function WhatsAppNumbers() {
         }, 500);
         return;
       }
+      console.error("Phone number deletion error:", error);
       toast({
         title: "Error",
-        description: "Failed to delete WhatsApp phone number",
+        description: error.message || "Failed to delete WhatsApp phone number",
         variant: "destructive",
       });
     },
