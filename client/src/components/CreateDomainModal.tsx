@@ -214,10 +214,10 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
                     <Select 
                       onValueChange={(value) => {
                         field.onChange(value);
-                        // Auto-set domain code from NetSapiens domain
+                        // Auto-set domain code from NetSapiens domain description
                         const selectedDomain = netsapiensDomains?.find((d: any) => d.domain === value);
                         if (selectedDomain) {
-                          form.setValue("netsapiensDomainCode", selectedDomain.domain || value);
+                          form.setValue("netsapiensDomainCode", selectedDomain.description || selectedDomain.domain || value);
                         }
                       }} 
                       value={field.value}
@@ -296,12 +296,12 @@ export function CreateDomainModal({ isOpen, onClose }: CreateDomainModalProps) {
               name="netsapiensDomainCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>NetSapiens Domain Code *</FormLabel>
+                  <FormLabel>Domain Name *</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="DOMAIN123"
+                      placeholder="Enter domain name"
                       {...field}
-                      data-testid="input-netsapiens-domain-code"
+                      data-testid="input-domain-name-code"
                       required
                     />
                   </FormControl>
