@@ -25,6 +25,8 @@ type FormData = {
 
 export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberModalProps) {
   const { toast } = useToast();
+  const [availableNumbers, setAvailableNumbers] = useState<any[]>([]);
+  const [isLoadingNumbers, setIsLoadingNumbers] = useState(false);
   
   const form = useForm<FormData>({
     defaultValues: {
@@ -39,6 +41,59 @@ export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberMod
     enabled: isOpen,
   });
 
+  const fetchAvailableNumbers = async (accountId: string) => {
+    const selectedAccount = whatsappAccounts.find(acc => acc.id === accountId);
+    if (!selectedAccount?.businessId || !selectedAccount?.apiKey) {
+      toast({
+        title: "Configuration Missing",
+        description: "Business ID or API Key not found for this account",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoadingNumbers(true);
+    try {
+      const response = await apiRequest("POST", "/api/whatsapp/test-api", {
+        businessId: selectedAccount.businessId,
+        apiKey: selectedAccount.apiKey
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        setAvailableNumbers(result.phoneNumbers || []);
+        if (result.phoneNumbers.length === 0) {
+          toast({
+            title: "No Phone Numbers",
+            description: "No phone numbers found for this WhatsApp Business account",
+            variant: "destructive",
+          });
+        }
+      } else {
+        throw new Error(result.message || 'Failed to fetch phone numbers');
+      }
+    } catch (error: any) {
+      console.error('Error fetching WhatsApp numbers:', error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to fetch available phone numbers",
+        variant: "destructive",
+      });
+      setAvailableNumbers([]);
+    } finally {
+      setIsLoadingNumbers(false);
+    }
+  };
+
+  const handleAccountChange = (accountId: string) => {
+    form.setValue('accountId', accountId);
+    form.setValue('phoneNumber', ''); // Reset phone number when account changes
+    setAvailableNumbers([]);
+    if (accountId) {
+      fetchAvailableNumbers(accountId);
+    }
+  };
+
   const createPhoneNumberMutation = useMutation({
     mutationFn: async (data: FormData) => {
       const numberData: InsertWhatsappNumber = {
@@ -48,7 +103,7 @@ export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberMod
         status: "active",
       };
 
-      const response = await apiRequest("/api/whatsapp-numbers", "POST", numberData);
+      const response = await apiRequest("POST", "/api/whatsapp-numbers", numberData);
       return response.json();
     },
     onSuccess: () => {
@@ -108,7 +163,7 @@ export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberMod
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>WhatsApp Business Account <span className="text-red-500">*</span></FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select onValueChange={handleAccountChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger data-testid="select-whatsapp-account">
                         <SelectValue placeholder="Select WhatsApp Business Account" />
@@ -133,13 +188,34 @@ export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberMod
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Phone Number <span className="text-red-500">*</span></FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="+1-555-0123"
-                      {...field}
-                      data-testid="input-phone-number"
-                    />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} value={field.value} disabled={!form.getValues('accountId') || isLoadingNumbers}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-phone-number">
+                        <SelectValue placeholder={
+                          isLoadingNumbers 
+                            ? "Loading phone numbers..." 
+                            : !form.getValues('accountId')
+                            ? "Select business account first"
+                            : availableNumbers.length === 0
+                            ? "No phone numbers available"
+                            : "Select phone number"
+                        } />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {availableNumbers.map((number: any) => (
+                        <SelectItem key={number.id} value={number.display_phone_number}>
+                          {number.display_phone_number} {number.verified_name && `(${number.verified_name})`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {isLoadingNumbers && (
+                    <div className="flex items-center space-x-2 mt-1">
+                      <span className="material-icons animate-spin text-sm text-gray-500">refresh</span>
+                      <span className="text-sm text-gray-500">Fetching available phone numbers...</span>
+                    </div>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
