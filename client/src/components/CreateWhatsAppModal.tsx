@@ -57,7 +57,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
         status: "active",
       };
 
-      const accountResponse = await apiRequest("/api/whatsapp-accounts", "POST", accountData);
+      const accountResponse = await apiRequest("POST", "/api/whatsapp-accounts", accountData);
       const account = await accountResponse.json();
 
       // Then create the phone number
@@ -68,7 +68,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
         status: "active",
       };
 
-      const numberResponse = await apiRequest("/api/whatsapp-numbers", "POST", numberData);
+      const numberResponse = await apiRequest("POST", "/api/whatsapp-numbers", numberData);
       return numberResponse.json();
     },
     onSuccess: () => {
