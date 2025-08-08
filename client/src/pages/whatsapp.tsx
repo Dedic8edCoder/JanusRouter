@@ -7,12 +7,15 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
 import { CreateWhatsAppModal } from "@/components/CreateWhatsAppModal";
+import { EditWhatsAppModal } from "@/components/EditWhatsAppModal";
 
 export default function WhatsApp() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedAccount, setSelectedAccount] = useState<any>(null);
 
-  const { data: whatsappAccounts = [], isLoading } = useQuery({
+  const { data: whatsappAccounts = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/whatsapp-accounts"],
   });
 
@@ -47,6 +50,11 @@ export default function WhatsApp() {
       });
     },
   });
+
+  const handleEdit = (account: any) => {
+    setSelectedAccount(account);
+    setIsEditModalOpen(true);
+  };
 
   const handleDelete = (id: string, businessName: string) => {
     if (window.confirm(`Are you sure you want to delete WhatsApp Business account "${businessName}"? This will also delete all phone numbers and call routes. This action cannot be undone.`)) {
@@ -144,7 +152,7 @@ export default function WhatsApp() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {whatsappAccounts.length === 0 ? (
+                  {whatsappAccounts && whatsappAccounts.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-6 py-12 text-center">
                         <div className="flex flex-col items-center">
@@ -163,7 +171,7 @@ export default function WhatsApp() {
                       </td>
                     </tr>
                   ) : (
-                    whatsappAccounts.map((account: any) => (
+                    whatsappAccounts && whatsappAccounts.map((account: any) => (
                       <tr key={account.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
@@ -202,6 +210,7 @@ export default function WhatsApp() {
                           <div className="flex items-center justify-end space-x-2">
                             <button 
                               className="text-primary hover:text-blue-800"
+                              onClick={() => handleEdit(account)}
                               data-testid={`button-edit-${account.id}`}
                             >
                               <span className="material-icons text-sm">edit</span>
@@ -229,6 +238,15 @@ export default function WhatsApp() {
       <CreateWhatsAppModal 
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+      />
+      
+      <EditWhatsAppModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedAccount(null);
+        }}
+        account={selectedAccount}
       />
     </div>
   );

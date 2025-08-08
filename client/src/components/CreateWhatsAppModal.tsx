@@ -41,7 +41,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
     },
   });
 
-  const { data: domains, isLoading: domainsLoading } = useQuery({
+  const { data: domains = [], isLoading: domainsLoading } = useQuery<any[]>({
     queryKey: ["/api/domains"],
     enabled: isOpen,
   });
@@ -57,7 +57,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
         status: "active",
       };
 
-      const accountResponse = await apiRequest("POST", "/api/whatsapp-accounts", accountData);
+      const accountResponse = await apiRequest("/api/whatsapp-accounts", "POST", accountData);
       const account = await accountResponse.json();
 
       // Then create the phone number
@@ -68,7 +68,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
         status: "active",
       };
 
-      const numberResponse = await apiRequest("POST", "/api/whatsapp-numbers", numberData);
+      const numberResponse = await apiRequest("/api/whatsapp-numbers", "POST", numberData);
       return numberResponse.json();
     },
     onSuccess: () => {
@@ -190,7 +190,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {domains?.map((domain: any) => (
+                      {domains && domains.map((domain: any) => (
                         <SelectItem key={domain.id} value={domain.id}>
                           {domain.name}
                         </SelectItem>

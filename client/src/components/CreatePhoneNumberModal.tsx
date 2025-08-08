@@ -34,7 +34,7 @@ export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberMod
     },
   });
 
-  const { data: whatsappAccounts, isLoading: accountsLoading } = useQuery({
+  const { data: whatsappAccounts = [], isLoading: accountsLoading } = useQuery<any[]>({
     queryKey: ["/api/whatsapp-accounts"],
     enabled: isOpen,
   });
@@ -48,7 +48,7 @@ export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberMod
         status: "active",
       };
 
-      const response = await apiRequest("POST", "/api/whatsapp-numbers", numberData);
+      const response = await apiRequest("/api/whatsapp-numbers", "POST", numberData);
       return response.json();
     },
     onSuccess: () => {
@@ -115,7 +115,7 @@ export function CreatePhoneNumberModal({ isOpen, onClose }: CreatePhoneNumberMod
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {whatsappAccounts?.map((account: any) => (
+                      {whatsappAccounts && whatsappAccounts.map((account: any) => (
                         <SelectItem key={account.id} value={account.id}>
                           {account.businessName} ({account.domain?.name})
                         </SelectItem>

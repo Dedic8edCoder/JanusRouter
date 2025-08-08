@@ -52,7 +52,7 @@ export function EditDomainModal({ isOpen, onClose, domain }: EditDomainModalProp
     }
   }, [domain, form]);
 
-  const { data: resellers, isLoading: resellersLoading } = useQuery({
+  const { data: resellers = [], isLoading: resellersLoading } = useQuery<any[]>({
     queryKey: ["/api/resellers"],
     enabled: isOpen,
   });
@@ -170,7 +170,7 @@ export function EditDomainModal({ isOpen, onClose, domain }: EditDomainModalProp
                       {resellersLoading ? (
                         <SelectItem value="" disabled>Loading resellers...</SelectItem>
                       ) : resellers && resellers.length > 0 ? (
-                        resellers.map((reseller: any) => (
+                        resellers && resellers.map((reseller: any) => (
                           <SelectItem key={reseller.id} value={reseller.id}>
                             {reseller.name}
                           </SelectItem>
