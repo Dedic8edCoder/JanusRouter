@@ -31,7 +31,7 @@ import {
   type JanusGatewaySession,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, sql, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations for Replit Auth
@@ -213,6 +213,53 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteDomain(id: string): Promise<void> {
+    // Delete in order to respect foreign key constraints
+    // First delete call routes that reference WhatsApp numbers from this domain
+    const whatsappAccountsForDomain = await db
+      .select({ id: whatsappAccounts.id })
+      .from(whatsappAccounts)
+      .where(eq(whatsappAccounts.domainId, id));
+    
+    const accountIds = whatsappAccountsForDomain.map(acc => acc.id);
+    
+    if (accountIds.length > 0) {
+      // Get WhatsApp numbers for these accounts
+      const whatsappNumbersForAccounts = await db
+        .select({ id: whatsappNumbers.id })
+        .from(whatsappNumbers)
+        .where(inArray(whatsappNumbers.accountId, accountIds));
+      
+      const numberIds = whatsappNumbersForAccounts.map(num => num.id);
+      
+      if (numberIds.length > 0) {
+        // Delete call routes that reference these WhatsApp numbers
+        await db.delete(callRoutes).where(inArray(callRoutes.whatsappNumberId, numberIds));
+        
+        // Delete WhatsApp numbers
+        await db.delete(whatsappNumbers).where(inArray(whatsappNumbers.accountId, accountIds));
+      }
+      
+      // Delete WhatsApp accounts
+      await db.delete(whatsappAccounts).where(eq(whatsappAccounts.domainId, id));
+    }
+    
+    // Delete NetSapiens entities for accounts in this domain
+    const netsapiensAccountsForDomain = await db
+      .select({ id: netsapiensAccounts.id })
+      .from(netsapiensAccounts)
+      .where(eq(netsapiensAccounts.domainId, id));
+    
+    const nsAccountIds = netsapiensAccountsForDomain.map(acc => acc.id);
+    
+    if (nsAccountIds.length > 0) {
+      // Delete NetSapiens entities
+      await db.delete(netsapiensEntities).where(inArray(netsapiensEntities.accountId, nsAccountIds));
+      
+      // Delete NetSapiens accounts
+      await db.delete(netsapiensAccounts).where(eq(netsapiensAccounts.domainId, id));
+    }
+    
+    // Finally delete the domain
     await db.delete(domains).where(eq(domains.id, id));
   }
 
