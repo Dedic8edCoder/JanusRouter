@@ -18,6 +18,8 @@ interface Reseller {
   email: string;
   phone?: string;
   address?: string;
+  netsapiensApiUrl?: string;
+  netsapiensToken?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -38,6 +40,8 @@ export function EditResellerModal({ isOpen, onClose, reseller }: EditResellerMod
       email: "",
       phone: "",
       address: "",
+      netsapiensApiUrl: "",
+      netsapiensToken: "",
     },
   });
 
@@ -49,6 +53,8 @@ export function EditResellerModal({ isOpen, onClose, reseller }: EditResellerMod
         email: reseller.email,
         phone: reseller.phone || "",
         address: reseller.address || "",
+        netsapiensApiUrl: reseller.netsapiensApiUrl || "",
+        netsapiensToken: reseller.netsapiensToken || "",
       });
     }
   }, [reseller, form]);
@@ -209,6 +215,48 @@ export function EditResellerModal({ isOpen, onClose, reseller }: EditResellerMod
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-1 gap-4">
+              <FormField
+                control={form.control}
+                name="netsapiensApiUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>NetSapiens API URL (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="url"
+                        placeholder="https://api.netsapiens.com"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-netsapiens-api-url"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="netsapiensToken"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>NetSapiens API Token (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Enter NetSapiens API token"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-netsapiens-token"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="bg-blue-50 p-4 rounded-lg">
               <div className="flex items-start space-x-3">

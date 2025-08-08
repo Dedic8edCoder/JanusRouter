@@ -27,6 +27,8 @@ export function CreateResellerModal({ isOpen, onClose }: CreateResellerModalProp
       email: "",
       phone: "",
       address: "",
+      netsapiensApiUrl: "",
+      netsapiensToken: "",
     },
   });
 
@@ -163,6 +165,48 @@ export function CreateResellerModal({ isOpen, onClose }: CreateResellerModalProp
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-1 gap-4">
+              <FormField
+                control={form.control}
+                name="netsapiensApiUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>NetSapiens API URL (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="url"
+                        placeholder="https://api.netsapiens.com"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-netsapiens-api-url"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="netsapiensToken"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>NetSapiens API Token (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Enter NetSapiens API token"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-netsapiens-token"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="flex justify-end space-x-3 pt-4">
               <Button

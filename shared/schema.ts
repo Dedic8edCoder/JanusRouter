@@ -42,6 +42,8 @@ export const resellers = pgTable("resellers", {
   email: varchar("email").notNull(),
   phone: varchar("phone"),
   address: text("address"),
+  netsapiensApiUrl: varchar("netsapiens_api_url"),
+  netsapiensToken: varchar("netsapiens_token"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
