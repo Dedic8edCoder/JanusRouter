@@ -168,7 +168,7 @@ export function EditDomainModal({ isOpen, onClose, domain }: EditDomainModalProp
                     </FormControl>
                     <SelectContent>
                       {resellersLoading ? (
-                        <SelectItem value="" disabled>Loading resellers...</SelectItem>
+                        <div className="p-2 text-sm text-gray-500">Loading resellers...</div>
                       ) : resellers && resellers.length > 0 ? (
                         resellers && resellers.map((reseller: any) => (
                           <SelectItem key={reseller.id} value={reseller.id}>
