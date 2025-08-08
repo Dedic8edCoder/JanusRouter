@@ -21,7 +21,7 @@ export default function Domains() {
 
   const deleteDomainMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api/domains/${id}`, "DELETE");
+      await apiRequest("DELETE", `/api/domains/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/domains"] });
