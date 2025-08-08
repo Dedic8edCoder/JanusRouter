@@ -35,6 +35,11 @@ type NetSapiensAutoAttendant = {
   'attendant-name': string;
 };
 
+type NetSapiensCallQueue = {
+  callqueue: string;
+  description: string;
+};
+
 export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModalProps) {
   const { toast } = useToast();
   const [availableEntities, setAvailableEntities] = useState<any[]>([]);
@@ -73,6 +78,8 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
         apiEndpoint = `/api/netsapiens/users/${domainId}`;
       } else if (entityType === "auto_attendant") {
         apiEndpoint = `/api/netsapiens/auto-attendants/${domainId}`;
+      } else if (entityType === "call_queue") {
+        apiEndpoint = `/api/netsapiens/call-queues/${domainId}`;
       }
       
       if (apiEndpoint) {
@@ -81,9 +88,11 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
         setAvailableEntities(entities || []);
         
         if (entities && entities.length === 0) {
+          const entityTypeName = entityType === 'user' ? 'users' : 
+                                  entityType === 'auto_attendant' ? 'auto attendants' : 'call queues';
           toast({
             title: "No Entities Found",
-            description: `No ${entityType === 'user' ? 'users' : 'auto attendants'} found for this domain`,
+            description: `No ${entityTypeName} found for this domain`,
             variant: "destructive",
           });
         }
@@ -147,10 +156,12 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
       const entityData: InsertNetsapiensEntity = {
         accountId: accountId,
         entityType: selectedEntityType as "user" | "auto_attendant" | "call_queue",
-        entityId: selectedEntity.user,
+        entityId: selectedEntityType === 'call_queue' ? selectedEntity.callqueue : selectedEntity.user,
         name: selectedEntityType === 'user' 
           ? `${selectedEntity['name-first-name']} ${selectedEntity['name-last-name']}`.trim()
-          : selectedEntity['attendant-name'],
+          : selectedEntityType === 'auto_attendant' 
+          ? selectedEntity['attendant-name']
+          : selectedEntity.description,
         email: selectedEntity.email || undefined,
         phoneNumber: undefined,
         status: "active",
@@ -214,8 +225,10 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
       return `${entity.user} - ${entity['name-first-name']} ${entity['name-last-name']}`;
     } else if (entityType === 'auto_attendant') {
       return `${entity.user} - ${entity['attendant-name']}`;
+    } else if (entityType === 'call_queue') {
+      return `${entity.callqueue} - ${entity.description}`;
     }
-    return entity.user;
+    return entity.user || entity.callqueue;
   };
 
   return (
@@ -272,6 +285,7 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
                     <SelectContent>
                       <SelectItem value="user">User</SelectItem>
                       <SelectItem value="auto_attendant">Auto Attendant</SelectItem>
+                      <SelectItem value="call_queue">Call Queue</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -296,28 +310,35 @@ export function CreateNetsapiensModal({ isOpen, onClose }: CreateNetsapiensModal
                       <SelectTrigger data-testid="select-netsapiens-entity">
                         <SelectValue placeholder={
                           isLoadingEntities 
-                            ? `Loading ${selectedEntityType === 'user' ? 'users' : 'auto attendants'}...`
+                            ? `Loading ${selectedEntityType === 'user' ? 'users' : 
+                                        selectedEntityType === 'auto_attendant' ? 'auto attendants' : 'call queues'}...`
                             : !selectedDomainId || !selectedEntityType
                             ? "Select domain and entity type first"
                             : availableEntities.length === 0
-                            ? `No ${selectedEntityType === 'user' ? 'users' : 'auto attendants'} available`
-                            : `Select ${selectedEntityType === 'user' ? 'user' : 'auto attendant'}`
+                            ? `No ${selectedEntityType === 'user' ? 'users' : 
+                                    selectedEntityType === 'auto_attendant' ? 'auto attendants' : 'call queues'} available`
+                            : `Select ${selectedEntityType === 'user' ? 'user' : 
+                                       selectedEntityType === 'auto_attendant' ? 'auto attendant' : 'call queue'}`
                         } />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {availableEntities.map((entity: any, index: number) => (
-                        <SelectItem key={`${entity.user}-${index}`} value={entity.user}>
-                          {formatEntityDisplay(entity, selectedEntityType)}
-                        </SelectItem>
-                      ))}
+                      {availableEntities.map((entity: any, index: number) => {
+                        const key = selectedEntityType === 'call_queue' ? entity.callqueue : entity.user;
+                        return (
+                          <SelectItem key={`${key}-${index}`} value={key}>
+                            {formatEntityDisplay(entity, selectedEntityType)}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                   {isLoadingEntities && (
                     <div className="flex items-center space-x-2 mt-1">
                       <span className="material-icons animate-spin text-sm text-gray-500">refresh</span>
                       <span className="text-sm text-gray-500">
-                        Fetching available {selectedEntityType === 'user' ? 'users' : 'auto attendants'} from NetSapiens...
+                        Fetching available {selectedEntityType === 'user' ? 'users' : 
+                                           selectedEntityType === 'auto_attendant' ? 'auto attendants' : 'call queues'} from NetSapiens...
                       </span>
                     </div>
                   )}

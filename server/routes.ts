@@ -662,6 +662,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get NetSapiens call queues for a specific domain
+  app.get('/api/netsapiens/call-queues/:domainId', isAuthenticated, async (req, res) => {
+    try {
+      const { domainId } = req.params;
+      
+      // Get domain and its reseller info
+      const domain = await storage.getDomain(domainId);
+      if (!domain) {
+        return res.status(404).json({ message: "Domain not found" });
+      }
+      
+      const reseller = await storage.getReseller(domain.resellerId);
+      if (!reseller) {
+        return res.status(404).json({ message: "Reseller not found" });
+      }
+      
+      if (!reseller.netsapiensApiUrl || !reseller.netsapiensToken) {
+        return res.status(400).json({ message: "NetSapiens API credentials not configured for this reseller" });
+      }
+      
+      // Make API call to NetSapiens to fetch call queues for the domain
+      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${domain.netsapiensDomainCode}/call-queues`;
+      
+      const response = await fetch(netsapiensUrl, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${reseller.netsapiensToken}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        console.error(`NetSapiens Call Queues API error: ${response.status} ${response.statusText}`);
+        return res.status(response.status).json({ 
+          message: `NetSapiens API error: ${response.statusText}` 
+        });
+      }
+      
+      const callQueues = await response.json();
+      res.json(callQueues);
+      
+    } catch (error) {
+      console.error("Error fetching NetSapiens call queues:", error);
+      res.status(500).json({ message: "Failed to fetch call queues from NetSapiens" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
