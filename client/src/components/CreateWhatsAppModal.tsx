@@ -171,7 +171,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <span className="material-icons text-green-600">chat</span>
-            <span>Add WhatsApp Business Number</span>
+            <span>Add WhatsApp Business Account</span>
           </DialogTitle>
         </DialogHeader>
 
@@ -330,17 +330,6 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
               )}
             />
 
-            <div className="bg-green-50 p-4 rounded-lg">
-              <div className="flex items-start space-x-3">
-                <span className="material-icons text-green-600 mt-0.5">info</span>
-                <div>
-                  <h4 className="text-sm font-medium text-green-800">WhatsApp Business Setup</h4>
-                  <p className="text-sm text-green-700 mt-1">
-                    This will create a WhatsApp Business account and add the phone number. Make sure your API key is valid and the number is verified.
-                  </p>
-                </div>
-              </div>
-            </div>
 
             <div className="flex justify-end space-x-3 pt-4">
               <Button
@@ -357,7 +346,7 @@ export function CreateWhatsAppModal({ isOpen, onClose }: CreateWhatsAppModalProp
                 className="bg-green-600 hover:bg-green-700 text-white"
                 data-testid="button-submit-whatsapp"
               >
-                {createWhatsAppMutation.isPending ? "Creating..." : "Add WhatsApp Number"}
+                {createWhatsAppMutation.isPending ? "Creating..." : "Add WhatsApp Business"}
               </Button>
             </div>
           </form>
