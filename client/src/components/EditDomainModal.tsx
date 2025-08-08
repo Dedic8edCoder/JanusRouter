@@ -59,7 +59,7 @@ export function EditDomainModal({ isOpen, onClose, domain }: EditDomainModalProp
 
   const updateDomainMutation = useMutation({
     mutationFn: async (data: InsertDomain) => {
-      const response = await apiRequest(`/api/domains/${domain?.id}`, "PUT", data);
+      const response = await apiRequest("PUT", `/api/domains/${domain?.id}`, data);
       return response.json();
     },
     onSuccess: () => {
