@@ -587,13 +587,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Make API call to NetSapiens to fetch users for the domain
-      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${domain.netsapiensDomainCode}/users`;
+      const encodedDomainCode = domain.netsapiensDomainCode.replace(/\s+/g, '_');
+      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${encodedDomainCode}/users`;
       
       console.log(`[DEBUG] NetSapiens Users API call:`, {
         resellerId: domain.resellerId,
         domainId: domainId,
         netsapiensApiUrl: reseller.netsapiensApiUrl,
         domainCode: domain.netsapiensDomainCode,
+        encodedDomainCode: encodedDomainCode,
         constructedUrl: netsapiensUrl,
         hasToken: !!reseller.netsapiensToken
       });
@@ -645,13 +647,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Make API call to NetSapiens to fetch auto attendants for the domain
-      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${domain.netsapiensDomainCode}/auto-attendants`;
+      const encodedDomainCode = domain.netsapiensDomainCode.replace(/\s+/g, '_');
+      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${encodedDomainCode}/autoattendants`;
       
       console.log(`[DEBUG] NetSapiens Auto Attendants API call:`, {
         resellerId: domain.resellerId,
         domainId: domainId,
         netsapiensApiUrl: reseller.netsapiensApiUrl,
         domainCode: domain.netsapiensDomainCode,
+        encodedDomainCode: encodedDomainCode,
         constructedUrl: netsapiensUrl,
         hasToken: !!reseller.netsapiensToken
       });
@@ -703,13 +707,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Make API call to NetSapiens to fetch call queues for the domain
-      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${domain.netsapiensDomainCode}/call-queues`;
+      const encodedDomainCode = domain.netsapiensDomainCode.replace(/\s+/g, '_');
+      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${encodedDomainCode}/callqueues`;
       
       console.log(`[DEBUG] NetSapiens Call Queues API call:`, {
         resellerId: domain.resellerId,
         domainId: domainId,
         netsapiensApiUrl: reseller.netsapiensApiUrl,
         domainCode: domain.netsapiensDomainCode,
+        encodedDomainCode: encodedDomainCode,
         constructedUrl: netsapiensUrl,
         hasToken: !!reseller.netsapiensToken
       });
