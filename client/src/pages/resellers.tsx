@@ -7,11 +7,14 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
 import { CreateResellerModal } from "@/components/CreateResellerModal";
+import { EditResellerModal } from "@/components/EditResellerModal";
 import type { Reseller } from "@shared/schema";
 
 export default function Resellers() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedReseller, setSelectedReseller] = useState<Reseller | null>(null);
 
   const { data: resellers = [], isLoading } = useQuery({
     queryKey: ["/api/resellers"],
@@ -141,6 +144,10 @@ export default function Resellers() {
                         <div className="flex items-center justify-end space-x-2">
                           <button 
                             className="text-primary hover:text-blue-800"
+                            onClick={() => {
+                              setSelectedReseller(reseller);
+                              setIsEditModalOpen(true);
+                            }}
                             data-testid={`button-edit-${reseller.id}`}
                           >
                             <span className="material-icons text-sm">edit</span>
@@ -185,6 +192,15 @@ export default function Resellers() {
       <CreateResellerModal 
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+      />
+
+      <EditResellerModal 
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedReseller(null);
+        }}
+        reseller={selectedReseller}
       />
     </div>
   );
