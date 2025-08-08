@@ -54,7 +54,7 @@ export interface IStorage {
   deleteDomain(id: string): Promise<void>;
 
   // WhatsApp Account operations
-  getWhatsappAccounts(): Promise<(WhatsappAccount & { domain: Domain })[]>;
+  getWhatsappAccounts(): Promise<(WhatsappAccount & { domain: Domain & { reseller: Reseller } })[]>;
   getWhatsappAccountsForDomain(domainId: string): Promise<WhatsappAccount[]>;
   getWhatsappAccount(id: string): Promise<WhatsappAccount | undefined>;
   createWhatsappAccount(account: InsertWhatsappAccount): Promise<WhatsappAccount>;
@@ -264,16 +264,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   // WhatsApp Account operations
-  async getWhatsappAccounts(): Promise<(WhatsappAccount & { domain: Domain })[]> {
+  async getWhatsappAccounts(): Promise<(WhatsappAccount & { domain: Domain & { reseller: Reseller } })[]> {
     return await db
       .select()
       .from(whatsappAccounts)
       .leftJoin(domains, eq(whatsappAccounts.domainId, domains.id))
+      .leftJoin(resellers, eq(domains.resellerId, resellers.id))
       .orderBy(desc(whatsappAccounts.createdAt))
       .then(results => 
         results.map(result => ({
           ...result.whatsapp_accounts,
-          domain: result.domains!
+          domain: {
+            ...result.domains!,
+            reseller: result.resellers!
+          }
         }))
       );
   }
