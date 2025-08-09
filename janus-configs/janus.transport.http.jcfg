@@ -3,7 +3,8 @@ general: {
         base_path = "/janus"
         http = true
         port = 8089
-        interface = "0.0.0.0"
+        ip = "0.0.0.0"
+        https = false
 }
 
 admin: {
@@ -12,5 +13,7 @@ admin: {
 }
 
 cors: {
-        cors_origins = "*"
+}
+
+certificates: {
 }

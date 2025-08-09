@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { spawn } from "child_process";
+import path from "path";
 
 
 const app = express();
@@ -37,20 +39,47 @@ app.use((req, res, next) => {
   next();
 });
 
+async function startJanusGateway() {
+  console.log('🚀 Auto-starting Janus Gateway...');
+  
+  try {
+    const janusProcess = spawn('janus', ['--configs-folder=janus-configs'], {
+      detached: true,
+      stdio: 'ignore'
+    });
+    
+    janusProcess.unref();
+    
+    // Wait for startup
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    
+    // Verify it started
+    const response = await fetch('http://localhost:8089/janus/info');
+    if (response.ok) {
+      const info = await response.json();
+      console.log('✅ Janus Gateway auto-started:', info.name, info.version_string || info.version);
+    }
+  } catch (error) {
+    console.log('❌ Failed to auto-start Janus Gateway:', (error as Error).message);
+  }
+}
+
 (async () => {
-  // Check for real Janus Gateway only
+  // Check for real Janus Gateway and auto-start if needed
   console.log('🔌 Checking for Janus Gateway...');
   
   try {
-    const response = await fetch('http://localhost:8088/janus/info');
+    const response = await fetch('http://localhost:8089/janus/info');
     if (response.ok) {
       const info = await response.json();
       console.log('✅ Janus Gateway detected:', info.name, info.version_string || info.version);
     } else {
-      console.log('⚠️ No Janus Gateway found on port 8088');
+      console.log('⚠️ No Janus Gateway found on port 8089 - auto-starting...');
+      await startJanusGateway();
     }
   } catch (error) {
-    console.log('⚠️ No Janus Gateway found - please start Janus Gateway manually');
+    console.log('⚠️ No Janus Gateway found - auto-starting...');
+    await startJanusGateway();
   }
   
   const server = await registerRoutes(app);

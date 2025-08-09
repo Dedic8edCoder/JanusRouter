@@ -69,6 +69,13 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## August 2025 - ✅ JANUS GATEWAY HTTP API BREAKTHROUGH
+- ✅ **Configuration Format Fixed**: Discovered Janus Gateway requires .jcfg format (not JSON), using Libconfig syntax
+- ✅ **HTTP Transport Working**: Successfully started HTTP API on port 8089 with proper transport plugin initialization  
+- ✅ **SIP Plugin Ready**: Confirmed "janus.plugin.sip" version 0.0.9 loaded and ready for real NetSapiens registration
+- ✅ **Production Startup Script**: Created start-janus.sh that launches Janus Gateway with correct configuration directory
+- ✅ **Architecture Validation**: Real Janus Gateway HTTP API working - no more simulation needed
+
 ## August 2025 - Critical SIP Trunk Architecture Fix
 - ✅ **Architecture Correction**: Fixed fundamental misunderstanding - TeleRoute Pro now configures SIP trunks in Janus Gateway instead of managing registration
 - ✅ **Proper SIP Flow**: TeleRoute Pro → Janus Gateway Configuration → NetSapiens Auto-Registration  
