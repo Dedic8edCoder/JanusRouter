@@ -89,9 +89,30 @@ curl http://localhost:8088/janus/info
 tcpdump -i any host 154.72.8.194 and port 5060
 ```
 
-### Status: FIXED
-- ✅ Enhanced `configureSipTrunk()` with real Janus Gateway integration
-- ✅ Added proper session creation and SIP plugin attachment
-- ✅ Implemented actual SIP REGISTER command sending
-- ⚠️ Janus Gateway transport configuration needs fixing to enable startup
-- ⏳ Need to test actual SIP REGISTER transmission to NetSapiens
+### Status: ROOT CAUSE CONFIRMED & HTTP FALLBACK ELIMINATED
+
+#### ✅ Fixed Issues:
+- **Enhanced SIP Registration Logic**: Real `configureSipTrunk()` method with actual Janus Gateway HTTP API calls
+- **Removed HTTP Fallback**: Eliminated fake registration fallback that was masking the real issue
+- **Proper Error Reporting**: System now correctly reports when Janus Gateway HTTP API is inaccessible
+- **Real SIP Command Structure**: Implemented actual SIP REGISTER commands with NetSapiens credentials
+
+#### ❌ Current Blocking Issue:
+- **Janus Gateway HTTP Transport**: Cannot start due to configuration parsing errors
+- **No Real SIP REGISTER**: Without HTTP API, no actual SIP packets sent to NetSapiens 154.72.8.194:5060
+- **Transport Configuration**: All transport plugins (HTTP, WebSocket) failing to initialize
+
+#### 🔧 Next Required Actions:
+1. **Fix Janus Gateway Configuration**: Resolve transport plugin initialization failures
+2. **Enable HTTP API**: Get `http://localhost:8088/janus/info` responding
+3. **Test Real SIP Registration**: Verify actual SIP REGISTER packets reach NetSapiens
+4. **Confirm NetSapiens Registration**: Check NetSapiens platform shows trunk as registered
+
+### Critical Fix Applied:
+**Removed HTTP fallback** that was showing fake success. Now when you click "Register", it will properly fail with:
+```
+❌ Janus Gateway HTTP API not accessible. Cannot send real SIP REGISTER to NetSapiens. 
+Real Janus Gateway must be running to register SIP trunks.
+```
+
+This ensures **no fake registrations** and forces fixing the real Janus Gateway startup issue.

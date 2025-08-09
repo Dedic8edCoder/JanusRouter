@@ -281,7 +281,8 @@ export class JanusClient {
   }
 
   isJanusConnected(): boolean {
-    return this.isConnected;
+    // Check if real Janus Gateway HTTP API is accessible
+    return this.httpUrl !== null && this.isConnected;
   }
 
   // SIP Trunk Configuration (NOT registration management)
@@ -303,8 +304,9 @@ export class JanusClient {
     }
 
     if (!this.isConnected) {
-      console.log('⚠️ Janus not connected - attempting HTTP registration');
-      return await this.registerSipTrunkViaHttp(sipTrunk);
+      const error = 'Janus Gateway HTTP API not accessible. Cannot send real SIP REGISTER to NetSapiens. Real Janus Gateway must be running to register SIP trunks.';
+      console.error(`❌ ${error}`);
+      return { success: false, error };
     }
 
     try {

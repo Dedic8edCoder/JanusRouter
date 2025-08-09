@@ -1,7 +1,10 @@
-general: {
-	local_ip = "127.0.0.1"
-	keepalive_interval = 120
-	register_ttl = 3600
-	behind_nat = false
-	user_agent = "TeleRoute Pro Gateway v1.0"
+{
+    "general": {
+        "local_ip": "0.0.0.0",
+        "keepalive_timeout": 120,
+        "session_timeout": 0,
+        "register_ttl": 3600,
+        "behind_nat": false,
+        "user_agent": "TeleRoute-Pro-Janus-Gateway/1.0"
+    }
 }
