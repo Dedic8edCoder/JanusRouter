@@ -616,17 +616,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const connectionsData = await response.json();
       
+      console.log('[DEBUG] Raw connections from NetSapiens:', connectionsData.map((conn: any) => ({
+        description: conn.description,
+        'connection-is-carrier-trunk': conn["connection-is-carrier-trunk"],
+        'connection-linked-billing-user': conn["connection-linked-billing-user"]
+      })));
+      
       // Filter connections based on criteria and transform for dropdown
       const filteredConnections = connectionsData
-        .filter((connection: any) => 
-          connection["connection-is-carrier-trunk"] === "no" && 
-          connection["connection-linked-billing-user"] === "domain"
-        )
+        .filter((connection: any) => {
+          const isCarrierTrunk = connection["connection-is-carrier-trunk"];
+          const linkedBillingUser = connection["connection-linked-billing-user"];
+          
+          console.log(`[DEBUG] Filtering connection "${connection.description}":`, {
+            'connection-is-carrier-trunk': isCarrierTrunk,
+            'connection-linked-billing-user': linkedBillingUser,
+            shouldInclude: isCarrierTrunk === "no" && linkedBillingUser === "domain"
+          });
+          
+          return isCarrierTrunk === "no" && linkedBillingUser === "domain";
+        })
         .map((connection: any, index: number) => ({
           ...connection,
           id: `connection_${index}`, // Generate a unique ID for each connection
         }));
 
+      console.log('[DEBUG] Filtered connections count:', filteredConnections.length);
       res.json(filteredConnections);
     } catch (error) {
       console.error("Error fetching NetSapiens connections:", error);
