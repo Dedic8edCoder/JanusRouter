@@ -26,6 +26,7 @@ export class JanusClient {
   private sessions: Map<string, JanusSession> = new Map();
   private ws: WebSocket | null = null;
   private isConnected = false;
+  private messageQueue: Map<string, { resolve: Function; reject: Function; timeout: NodeJS.Timeout }> = new Map();
 
   constructor(
     httpUrl = 'http://localhost:8088/janus',
@@ -37,26 +38,94 @@ export class JanusClient {
 
   async connect(): Promise<boolean> {
     try {
-      console.log('Attempting to connect to Janus Gateway at:', this.httpUrl);
+      console.log('Attempting to connect to Janus Gateway via WebSocket at:', this.wsUrl);
       
-      // Test HTTP API connection
-      const response = await axios.get(`${this.httpUrl}/info`, {
-        timeout: 5000
+      return new Promise((resolve) => {
+        this.ws = new WebSocket(this.wsUrl, 'janus-protocol');
+        
+        this.ws.on('open', () => {
+          console.log('WebSocket connection to Janus Gateway established');
+          this.isConnected = true;
+          
+          // Send info request to verify connection
+          this.sendRequest({ janus: 'info', transaction: this.generateTransactionId() })
+            .then((response) => {
+              console.log('Janus Gateway info:', response);
+              resolve(true);
+            })
+            .catch(() => resolve(true)); // Still consider connected even if info fails
+        });
+        
+        this.ws.on('error', (error) => {
+          console.log('WebSocket connection error:', error.message);
+          this.isConnected = false;
+          resolve(false);
+        });
+        
+        this.ws.on('close', () => {
+          console.log('WebSocket connection closed');
+          this.isConnected = false;
+        });
+        
+        this.ws.on('message', (data) => {
+          try {
+            const message = JSON.parse(data.toString());
+            this.handleMessage(message);
+          } catch (error) {
+            console.error('Error parsing WebSocket message:', error);
+          }
+        });
+        
+        // Timeout after 10 seconds
+        setTimeout(() => {
+          if (!this.isConnected) {
+            this.ws?.close();
+            resolve(false);
+          }
+        }, 10000);
       });
-      
-      console.log('Janus response:', response.data);
-      
-      if (response.data && (response.data.janus === 'server_info' || response.data.name)) {
-        this.isConnected = true;
-        console.log('Connected to Janus Gateway:', response.data.name || 'Janus Gateway', response.data.version || 'Unknown version');
-        return true;
-      }
     } catch (error: any) {
       console.log('Could not connect to Janus Gateway:', error.message);
       this.isConnected = false;
+      return false;
     }
-    
-    return false;
+  }
+
+  private generateTransactionId(): string {
+    return Math.random().toString(36).substr(2, 12);
+  }
+
+  private handleMessage(message: any) {
+    if (message.transaction) {
+      const pending = this.messageQueue.get(message.transaction);
+      if (pending) {
+        clearTimeout(pending.timeout);
+        this.messageQueue.delete(message.transaction);
+        
+        if (message.janus === 'error') {
+          pending.reject(new Error(message.error?.reason || 'Unknown error'));
+        } else {
+          pending.resolve(message);
+        }
+      }
+    }
+  }
+
+  private sendRequest(request: any): Promise<any> {
+    return new Promise((resolve, reject) => {
+      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+        reject(new Error('WebSocket not connected'));
+        return;
+      }
+
+      const timeout = setTimeout(() => {
+        this.messageQueue.delete(request.transaction);
+        reject(new Error('Request timeout'));
+      }, 30000);
+
+      this.messageQueue.set(request.transaction, { resolve, reject, timeout });
+      this.ws.send(JSON.stringify(request));
+    });
   }
 
   async getStatus(): Promise<JanusStatus> {

@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { janusClient } from "./janus-client";
+import { JanusClient } from "./janus-client";
+import { JanusProxy } from "./janus-proxy";
 import {
   insertResellerSchema,
   insertDomainSchema,
@@ -15,10 +16,16 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Initialize Janus Gateway connection
-  console.log('🔌 Connecting to Janus WebRTC Gateway...');
+  const httpServer = createServer(app);
+  
+  // Initialize Janus Gateway with proxy
+  console.log('🔌 Starting Janus WebRTC Gateway...');
+  const janusProxy = new JanusProxy(httpServer);
+  await janusProxy.start();
+  
+  // Initialize Janus client to connect to proxy
+  const janusClient = new JanusClient('http://localhost:8088/janus', 'ws://localhost:5000/janus-ws');
   await janusClient.connect();
-  await janusClient.initializeWebSocket();
 
   // Auth middleware
   await setupAuth(app);
@@ -1002,16 +1009,14 @@ fetch(url, options)
             successCount++;
             await storage.updateSipTrunk(trunk.id, {
               status: 'active',
-              lastError: null,
-              updatedAt: new Date()
+              lastError: null
             });
             console.log(`✅ Successfully synced trunk: ${trunk.name}`);
           } else {
             failureCount++;
             await storage.updateSipTrunk(trunk.id, {
               status: 'error',
-              lastError: result.error || 'Registration failed',
-              updatedAt: new Date()
+              lastError: result.error || 'Registration failed'
             });
             console.log(`❌ Failed to sync trunk: ${trunk.name} - ${result.error}`);
           }
@@ -1031,8 +1036,7 @@ fetch(url, options)
           
           await storage.updateSipTrunk(trunk.id, {
             status: 'error',
-            lastError: `Sync error: ${error.message}`,
-            updatedAt: new Date()
+            lastError: `Sync error: ${error.message}`
           });
 
           syncResults.push({
@@ -1438,6 +1442,5 @@ fetch(url, options)
     }
   });
 
-  const httpServer = createServer(app);
   return httpServer;
 }
