@@ -20,18 +20,10 @@ interface ViewSipTrunkModalProps {
 export function ViewSipTrunkModal({ isOpen, onClose, trunk }: ViewSipTrunkModalProps) {
   const { toast } = useToast();
 
-  if (!trunk) return null;
-
-  const formatValue = (value: any) => {
-    if (value === null || value === undefined || value === '') {
-      return 'Not specified';
-    }
-    return String(value);
-  };
-
   // Mutation to refresh connection details from NetSapiens
   const refreshConnectionMutation = useMutation({
     mutationFn: async () => {
+      if (!trunk) return;
       await apiRequest("PUT", `/api/sip-trunks/${trunk.id}/refresh`);
     },
     onSuccess: () => {
@@ -61,6 +53,15 @@ export function ViewSipTrunkModal({ isOpen, onClose, trunk }: ViewSipTrunkModalP
       });
     },
   });
+
+  const formatValue = (value: any) => {
+    if (value === null || value === undefined || value === '') {
+      return 'Not specified';
+    }
+    return String(value);
+  };
+
+  if (!trunk) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
