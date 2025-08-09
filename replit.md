@@ -69,6 +69,13 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## August 2025 - NetSapiens Real-Time Data Integration
+- ✅ **Connection Match Patterns**: Added database fields for connection-orig-match-pattern and connection-term-match-pattern
+- ✅ **Domain Field Separation**: Resolved naming conflict between NetSapiens domain string and joined domain object
+- ✅ **Real-Time Cache Control**: Eliminated caching issues in NetSapiens connections dropdown with aggressive cache invalidation
+- ✅ **Manual Refresh Button**: Added refresh icon to force-update connections list when changes occur externally
+- ✅ **Data Integrity**: Ensured SIP trunk creation uses current NetSapiens connection data without stale cache
+
 ## December 2024 - Janus WebRTC Gateway Integration
 - ✅ **Real Janus Integration**: Replaced mock implementation with production-ready Janus client
 - ✅ **Session Management**: Full WebRTC session lifecycle management with create/destroy capabilities

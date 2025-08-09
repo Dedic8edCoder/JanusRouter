@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
+import { RefreshCw } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -58,26 +59,33 @@ export function CreateSipTrunkModal({ isOpen, onClose }: CreateSipTrunkModalProp
     },
   });
 
-  // Reset form when modal closes
-  useEffect(() => {
-    if (!isOpen) {
-      form.reset();
-      setSelectedDomainId("");
-    }
-  }, [isOpen, form]);
-
   // Fetch domains
   const { data: domains = [] } = useQuery<any[]>({
     queryKey: ["/api/domains"],
     retry: false,
   });
 
-  // Fetch connections for selected domain
-  const { data: connections = [], isLoading: connectionsLoading } = useQuery<any[]>({
+  // Fetch connections for selected domain with no caching for real-time data
+  const { data: connections = [], isLoading: connectionsLoading, refetch: refetchConnections } = useQuery<any[]>({
     queryKey: ["/api/netsapiens/connections", selectedDomainId],
     retry: false,
     enabled: !!selectedDomainId,
+    staleTime: 0, // Always consider data stale
+    gcTime: 0, // Don't cache at all
+    refetchOnMount: true, // Always refetch when component mounts
+    refetchOnWindowFocus: true, // Refetch when window gains focus
   });
+
+  // Reset form when modal closes and refetch connections when opened
+  useEffect(() => {
+    if (!isOpen) {
+      form.reset();
+      setSelectedDomainId("");
+    } else if (isOpen && selectedDomainId) {
+      // Force refetch connections when modal opens
+      refetchConnections();
+    }
+  }, [isOpen, form, selectedDomainId, refetchConnections]);
 
   const createTrunkMutation = useMutation({
     mutationFn: async (data: CreateSipTrunkForm) => {
@@ -146,6 +154,11 @@ export function CreateSipTrunkModal({ isOpen, onClose }: CreateSipTrunkModalProp
     setSelectedDomainId(domainId);
     form.setValue("domainId", domainId);
     form.setValue("connectionId", ""); // Reset connection when domain changes
+    
+    // Clear connections cache for this domain to force fresh fetch
+    queryClient.removeQueries({ 
+      queryKey: ["/api/netsapiens/connections", domainId] 
+    });
   };
 
   return (
@@ -191,7 +204,22 @@ export function CreateSipTrunkModal({ isOpen, onClose }: CreateSipTrunkModalProp
               name="connectionId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>NetSapiens Connection</FormLabel>
+                  <div className="flex items-center justify-between">
+                    <FormLabel>NetSapiens Connection</FormLabel>
+                    {selectedDomainId && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => refetchConnections()}
+                        disabled={connectionsLoading}
+                        className="h-6 px-2"
+                        data-testid="button-refresh-connections"
+                      >
+                        <RefreshCw className={`h-3 w-3 ${connectionsLoading ? 'animate-spin' : ''}`} />
+                      </Button>
+                    )}
+                  </div>
                   <FormControl>
                     <Select 
                       value={field.value} 
