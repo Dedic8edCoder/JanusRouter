@@ -537,6 +537,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Debug endpoint to show what the NetSapiens API call would look like
+  app.get('/api/sip-trunks/:id/debug-refresh', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get the current trunk details
+      const trunk = await storage.getSipTrunk(id);
+      if (!trunk) {
+        return res.status(404).json({ message: "SIP trunk not found" });
+      }
+
+      // Get the domain info
+      const domains = await storage.getDomains();
+      const domain = domains.find(d => d.id === trunk.domainId);
+      if (!domain) {
+        return res.status(404).json({ message: "Domain not found for trunk" });
+      }
+
+      // Get the NetSapiens account
+      const netsapiensAccounts = await storage.getNetsapiensAccounts();
+      const account = netsapiensAccounts.find(acc => acc.domainId === domain.id);
+      if (!account) {
+        return res.status(404).json({ message: "NetSapiens account not found for domain" });
+      }
+
+      // Construct the API call details
+      const encodedDomainCode = encodeURIComponent(domain.netsapiensDomainCode.replace(/\s+/g, '_'));
+      const encodedConnectionId = encodeURIComponent(trunk.connectionSipRegistrationUsername + '@' + trunk.domain);
+      const url = `${account.apiUrl}/ns-api/v2/domains/${encodedDomainCode}/connections/${encodedConnectionId}`;
+      const auth = Buffer.from(`${account.username}:${account.clientSecret}`).toString('base64');
+
+      res.json({
+        apiCall: {
+          method: 'GET',
+          url: url,
+          headers: {
+            'Authorization': `Basic ${auth}`,
+            'Content-Type': 'application/json'
+          }
+        },
+        details: {
+          trunkId: id,
+          domainCode: domain.netsapiensDomainCode,
+          encodedDomainCode,
+          connectionId: trunk.connectionSipRegistrationUsername + '@' + trunk.domain,
+          encodedConnectionId,
+          baseApiUrl: account.apiUrl,
+          username: account.username,
+          hasClientSecret: !!account.clientSecret
+        }
+      });
+
+    } catch (error: any) {
+      console.error("Error generating debug info:", error);
+      res.status(500).json({ 
+        message: "Failed to generate debug info",
+        error: error.message 
+      });
+    }
+  });
+
   // Call Route routes
   app.get('/api/call-routes', isAuthenticated, async (req, res) => {
     try {
