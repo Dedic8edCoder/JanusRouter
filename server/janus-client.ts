@@ -303,22 +303,16 @@ export class JanusClient {
       return { success: false, error };
     }
 
-    // Check if we can communicate with real Janus Gateway via WebSocket
-    if (!this.isConnected) {
-      const error = 'Janus Gateway not accessible. Cannot send real SIP REGISTER to NetSapiens. Real Janus Gateway must be running to register SIP trunks.';
+    // ONLY use Janus Gateway HTTP API - NO WebSocket fallback for SIP
+    if (!(await this.testHttpConnection())) {
+      const error = 'Janus Gateway HTTP API not accessible. Cannot send real SIP REGISTER to NetSapiens. Real Janus Gateway must be running on port 8089.';
       console.error(`❌ ${error}`);
       return { success: false, error };
     }
 
-    // Try HTTP API first for real SIP REGISTER
-    if (await this.testHttpConnection()) {
-      console.log('📡 Using real Janus Gateway HTTP API for SIP REGISTER');
-      return await this.registerSipTrunkViaHttp(sipTrunk);
-    }
-
-    // Fallback to WebSocket if HTTP not available
-    console.log('📡 HTTP API not available, attempting SIP REGISTER via WebSocket protocol');
-    return await this.registerSipTrunkViaWebSocket(sipTrunk);
+    // Use ONLY real Janus Gateway HTTP API for SIP REGISTER
+    console.log('📡 Using ONLY real Janus Gateway HTTP API for SIP REGISTER - NO WebSocket fallback');
+    return await this.registerSipTrunkViaHttp(sipTrunk);
   }
 
   // NEW METHOD: Register SIP trunk via HTTP API

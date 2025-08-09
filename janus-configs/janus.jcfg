@@ -1,0 +1,13 @@
+general: {
+    session_timeout = 60
+    debug_level = 4
+}
+
+certificates: {
+}
+
+media: {
+}
+
+nat: {
+}
