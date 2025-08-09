@@ -7,10 +7,12 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
 import { CreateSipTrunkModal } from "@/components/CreateSipTrunkModal";
+import { ViewSipTrunkModal } from "@/components/ViewSipTrunkModal";
 
 export default function SipTrunks() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [viewTrunk, setViewTrunk] = useState<any>(null);
 
   const { data: sipTrunks = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/sip-trunks"],
@@ -164,8 +166,17 @@ export default function SipTrunks() {
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-x-2">
                           <button 
+                            className="text-gray-600 hover:text-gray-800"
+                            onClick={() => setViewTrunk(trunk)}
+                            data-testid={`button-view-${trunk.id}`}
+                            title="View details"
+                          >
+                            <span className="material-icons text-sm">visibility</span>
+                          </button>
+                          <button 
                             className="text-primary hover:text-blue-800"
                             data-testid={`button-edit-${trunk.id}`}
+                            title="Edit trunk"
                           >
                             <span className="material-icons text-sm">edit</span>
                           </button>
@@ -174,6 +185,7 @@ export default function SipTrunks() {
                             onClick={() => handleDelete(trunk.id, trunk.name)}
                             disabled={deleteTrunkMutation.isPending}
                             data-testid={`button-delete-${trunk.id}`}
+                            title="Delete trunk"
                           >
                             <span className="material-icons text-sm">delete</span>
                           </button>
@@ -207,6 +219,12 @@ export default function SipTrunks() {
       <CreateSipTrunkModal 
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+      />
+
+      <ViewSipTrunkModal 
+        isOpen={!!viewTrunk}
+        onClose={() => setViewTrunk(null)}
+        trunk={viewTrunk}
       />
     </div>
   );
