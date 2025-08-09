@@ -448,7 +448,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // SIP Trunk operations
-  async getSipTrunks(): Promise<(SipTrunk & { domain: Domain })[]> {
+  async getSipTrunks(): Promise<any[]> {
     return await db
       .select()
       .from(sipTrunks)
@@ -457,7 +457,7 @@ export class DatabaseStorage implements IStorage {
       .then(results => 
         results.map(result => ({
           ...result.sip_trunks,
-          domain: result.domains!
+          domainInfo: result.domains!
         }))
       );
   }

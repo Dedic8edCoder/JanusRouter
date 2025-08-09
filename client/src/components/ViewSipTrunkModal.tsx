@@ -53,7 +53,7 @@ export function ViewSipTrunkModal({ isOpen, onClose, trunk }: ViewSipTrunkModalP
               <div>
                 <label className="text-sm font-medium text-gray-700">Domain</label>
                 <div className="mt-1 px-3 py-2 bg-gray-50 border rounded-md text-sm">
-                  {formatValue(trunk.domain?.name)}
+                  {formatValue(trunk.domainInfo?.name)}
                 </div>
               </div>
               <div>
