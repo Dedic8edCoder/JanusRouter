@@ -438,24 +438,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/sip-trunks/:id/refresh', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
+      console.log('[DEBUG] Starting refresh for trunk ID:', id);
       
       // Get the current trunk details
       const trunk = await storage.getSipTrunk(id);
+      console.log('[DEBUG] Trunk found:', trunk ? 'Yes' : 'No', trunk ? { id: trunk.id, domainId: trunk.domainId } : 'N/A');
       if (!trunk) {
+        console.log('[ERROR] SIP trunk not found for ID:', id);
         return res.status(404).json({ message: "SIP trunk not found" });
       }
 
       // Get the domain info to access NetSapiens details
       const domains = await storage.getDomains();
+      console.log('[DEBUG] Available domains:', domains.map(d => ({ id: d.id, name: d.name })));
       const domain = domains.find(d => d.id === trunk.domainId);
+      console.log('[DEBUG] Domain found:', domain ? 'Yes' : 'No', domain ? { id: domain.id, name: domain.name } : 'N/A');
       if (!domain) {
+        console.log('[ERROR] Domain not found for trunk domain ID:', trunk.domainId);
         return res.status(404).json({ message: "Domain not found for trunk" });
       }
 
       // Get the NetSapiens account for API access
       const netsapiensAccounts = await storage.getNetsapiensAccounts();
+      console.log('[DEBUG] Available NetSapiens accounts:', netsapiensAccounts.map(acc => ({ id: acc.id, domainId: acc.domainId })));
       const account = netsapiensAccounts.find(acc => acc.domainId === domain.id);
+      console.log('[DEBUG] NetSapiens account found:', account ? 'Yes' : 'No', account ? { id: account.id, apiUrl: account.apiUrl } : 'N/A');
       if (!account) {
+        console.log('[ERROR] NetSapiens account not found for domain ID:', domain.id);
         return res.status(404).json({ message: "NetSapiens account not found for domain" });
       }
 
