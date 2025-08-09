@@ -588,7 +588,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Convert domain name to underscores for API call
       const encodedDomainCode = domain.netsapiensDomainCode.replace(/\s+/g, '_');
-      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${encodedDomainCode}/connections`;
+      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/connections?domain=${encodedDomainCode}`;
       
       console.log('[DEBUG] NetSapiens Connections API call:', {
         resellerId: reseller.id,
