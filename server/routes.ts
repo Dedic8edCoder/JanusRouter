@@ -60,7 +60,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             netsapiensDomainCode: domain.netsapiensDomainCode
           };
 
-          const result = await janusClient.registerSipTrunk(trunkData);
+          const result = await janusClient.configureSipTrunk(trunkData);
           
           if (result.success) {
             successCount++;
@@ -211,23 +211,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       const trunk = await storage.createSipTrunk(sipTrunkData);
 
-      // Register the auto-created SIP trunk with Janus Gateway
-      console.log(`🔄 Auto-registering SIP trunk with Janus Gateway: ${trunk.name}`);
-      const janusResult = await janusClient.registerSipTrunk({
+      // Configure the auto-created SIP trunk in Janus Gateway
+      console.log(`🔧 Auto-configuring SIP trunk in Janus Gateway: ${trunk.name}`);
+      const janusResult = await janusClient.configureSipTrunk({
         ...trunk,
         domain: domain.name,
         netsapiensDomainCode: domain.netsapiensDomainCode
       });
 
       if (!janusResult.success) {
-        console.warn(`⚠️ Auto-registration failed for trunk ${trunk.name}: ${janusResult.error}`);
-        // Update trunk status to indicate registration issue
+        console.warn(`⚠️ Auto-configuration failed for trunk ${trunk.name}: ${janusResult.error}`);
+        // Update trunk status to indicate configuration issue
         await storage.updateSipTrunk(trunk.id, { 
           status: "error",
-          lastError: `Auto-registration failed: ${janusResult.error}`
+          lastError: `Auto-configuration failed: ${janusResult.error}`
         });
       } else {
-        console.log(`✅ SIP trunk auto-registered successfully: ${trunk.name}`);
+        console.log(`✅ SIP trunk auto-configured successfully: ${trunk.name}`);
       }
 
       res.status(201).json(domain);
@@ -512,7 +512,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🔄 Registering SIP trunk with Janus Gateway: ${trunk.name}`);
       
       // Register SIP trunk with Janus Gateway
-      const janusResult = await janusClient.registerSipTrunk({
+      const janusResult = await janusClient.configureSipTrunk({
         ...trunk,
         domain: domain.name,
         netsapiensDomainCode: domain.netsapiensDomainCode
@@ -597,7 +597,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🔄 Unregistering SIP trunk from Janus Gateway: ${trunk.name}`);
       
       // Unregister from Janus Gateway
-      const janusResult = await janusClient.unregisterSipTrunk(id);
+      const janusResult = await janusClient.unconfigureSipTrunk(id);
       if (!janusResult.success) {
         console.warn(`⚠️ Janus Gateway unregistration failed for trunk ${trunk.name}: ${janusResult.error}`);
         // Continue with deletion even if Janus unregistration fails
@@ -1052,7 +1052,7 @@ fetch(url, options)
       });
       
       // Register SIP trunk with Janus Gateway using NetSapiens connection details
-      const janusResult = await janusClient.registerSipTrunk({
+      const janusResult = await janusClient.configureSipTrunk({
         ...trunk,
         domain: domain.name,
         netsapiensDomainCode: domain.netsapiensDomainCode
@@ -1124,7 +1124,7 @@ fetch(url, options)
             netsapiensDomainCode: domain.netsapiensDomainCode
           };
 
-          const result = await janusClient.registerSipTrunk(trunkData);
+          const result = await janusClient.configureSipTrunk(trunkData);
           
           if (result.success) {
             successCount++;
