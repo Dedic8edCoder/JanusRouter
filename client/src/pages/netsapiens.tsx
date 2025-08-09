@@ -7,13 +7,17 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
 import { CreateNetsapiensModal } from "@/components/CreateNetsapiensModal";
+import { EditNetsapiensModal } from "@/components/EditNetsapiensModal";
 
 export default function NetSapiens() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedEntity, setSelectedEntity] = useState<any>(null);
 
   const { data: netsapiensEntities = [], isLoading } = useQuery({
     queryKey: ["/api/netsapiens-entities"],
+    retry: false,
   });
 
   const deleteEntityMutation = useMutation({
@@ -52,6 +56,11 @@ export default function NetSapiens() {
     if (confirm(`Are you sure you want to delete NetSapiens entity "${name}"? This will also delete all associated call routes. This action cannot be undone.`)) {
       deleteEntityMutation.mutate(id);
     }
+  };
+
+  const handleEdit = (entity: any) => {
+    setSelectedEntity(entity);
+    setIsEditModalOpen(true);
   };
 
   const getEntityTypeIcon = (entityType: string) => {
@@ -179,6 +188,7 @@ export default function NetSapiens() {
                         <div className="flex items-center justify-end space-x-2">
                           <button 
                             className="text-primary hover:text-blue-800"
+                            onClick={() => handleEdit(entity)}
                             data-testid={`button-edit-${entity.id}`}
                           >
                             <span className="material-icons text-sm">edit</span>
@@ -223,6 +233,12 @@ export default function NetSapiens() {
       <CreateNetsapiensModal 
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+      />
+
+      <EditNetsapiensModal 
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        entity={selectedEntity}
       />
     </div>
   );
