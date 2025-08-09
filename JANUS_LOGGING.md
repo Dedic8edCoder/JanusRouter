@@ -1,5 +1,19 @@
 # Janus Gateway SIP Logging Guide
 
+## **IMPORTANT: Current Setup Uses Simulator**
+
+**What you just experienced:**
+- ✅ Registration was **simulated** by Janus Gateway Simulator
+- ❌ **NO actual SIP packets** were sent to NetSapiens (154.72.8.194:5060)
+- ❌ **NO real network traffic** occurred
+- The logs show what **WOULD** be sent to NetSapiens with real Janus Gateway
+
+**To send real SIP registration to NetSapiens:**
+1. Install production Janus Gateway: `./scripts/install-janus.sh`
+2. Replace simulator with real gateway
+3. Ensure network connectivity to 154.72.8.194:5060
+4. Configure firewall rules for SIP traffic
+
 ## Application-Level Logging
 
 Your TeleRoute Pro application already provides detailed SIP registration logging in the console:
