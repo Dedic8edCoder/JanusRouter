@@ -95,8 +95,8 @@ export interface IStorage {
 
   // Call Route operations
   getCallRoutes(): Promise<(CallRoute & { 
-    whatsappNumber: WhatsappNumber & { account: WhatsappAccount & { domain: Domain } },
-    netsapiensEntity: NetsapiensEntity & { domain: Domain; account?: NetsapiensAccount }
+    whatsappNumber: WhatsappNumber & { account: WhatsappAccount & { domain: Domain | null } },
+    netsapiensEntity: NetsapiensEntity & { domain: Domain | null; account?: NetsapiensAccount | null }
   })[]>;
   getCallRoute(id: string): Promise<CallRoute | undefined>;
   createCallRoute(route: InsertCallRoute): Promise<CallRoute>;
@@ -495,12 +495,31 @@ export class DatabaseStorage implements IStorage {
 
   // Call Route operations
   async getCallRoutes(): Promise<(CallRoute & { 
-    whatsappNumber: WhatsappNumber & { account: WhatsappAccount & { domain: Domain } },
-    netsapiensEntity: NetsapiensEntity & { domain: Domain; account?: NetsapiensAccount }
+    whatsappNumber: WhatsappNumber & { account: WhatsappAccount & { domain: Domain | null } },
+    netsapiensEntity: NetsapiensEntity & { domain: Domain | null; account?: NetsapiensAccount }
   })[]> {
-    // For now, just return empty array since there are no call routes and this is causing complexity
-    // TODO: Fix this properly when call routes are actually needed
-    return [];
+    const routes = await db.query.callRoutes.findMany({
+      with: {
+        whatsappNumber: {
+          with: {
+            account: {
+              with: {
+                domain: true
+              }
+            }
+          }
+        },
+        netsapiensEntity: {
+          with: {
+            domain: true,
+            account: true
+          }
+        }
+      },
+      orderBy: [desc(callRoutes.createdAt)]
+    });
+    
+    return routes;
   }
 
   async getCallRoute(id: string): Promise<CallRoute | undefined> {
