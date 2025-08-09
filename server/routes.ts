@@ -908,10 +908,12 @@ fetch(url, options)
   app.post('/api/janus/sip-trunks/:id/register', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
+      console.log(`🔄 Manual SIP trunk registration requested for ID: ${id}`);
       
       // Get SIP trunk details from database
       const trunk = await storage.getSipTrunk(id);
       if (!trunk) {
+        console.error(`❌ SIP trunk not found: ${id}`);
         return res.status(404).json({ message: "SIP trunk not found" });
       }
 

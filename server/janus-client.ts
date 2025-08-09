@@ -303,8 +303,98 @@ export class JanusClient {
         proxy: sipTrunk.connectionSipRegistrationProxy,
         hasPassword: !!sipTrunk.connectionSipRegistrationPassword
       });
+
+      // Step 1: Create Janus session
+      const sessionRequest = {
+        janus: 'create',
+        transaction: this.generateTransactionId()
+      };
       
-      // Create a new session for SIP plugin
+      const sessionResponse = await this.sendRequest(sessionRequest);
+      if (sessionResponse.janus !== 'success') {
+        throw new Error(`Failed to create Janus session: ${sessionResponse.error?.reason || 'Unknown error'}`);
+      }
+      
+      const sessionId = sessionResponse.data.id;
+      console.log(`📞 Created Janus session: ${sessionId}`);
+
+      // Step 2: Attach to SIP plugin
+      const attachRequest = {
+        janus: 'attach',
+        plugin: 'janus.plugin.sip',
+        session_id: sessionId,
+        transaction: this.generateTransactionId()
+      };
+      
+      const attachResponse = await this.sendRequest(attachRequest);
+      if (attachResponse.janus !== 'success') {
+        throw new Error(`Failed to attach to SIP plugin: ${attachResponse.error?.reason || 'Unknown error'}`);
+      }
+      
+      const handleId = attachResponse.data.id;
+      console.log(`🔌 Attached to SIP plugin with handle: ${handleId}`);
+
+      // Step 3: Register with NetSapiens
+      const registerRequest = {
+        janus: 'message',
+        session_id: sessionId,
+        handle_id: handleId,
+        transaction: this.generateTransactionId(),
+        body: {
+          request: 'register',
+          username: sipTrunk.connectionSipRegistrationUsername,
+          secret: sipTrunk.connectionSipRegistrationPassword,
+          realm: sipTrunk.connectionSipRegistrationRealm,
+          proxy: `sip:${sipTrunk.connectionSipRegistrationProxy}`,
+          register_ttl: 3600
+        }
+      };
+      
+      console.log(`📡 Sending SIP registration to NetSapiens:`, {
+        username: sipTrunk.connectionSipRegistrationUsername,
+        realm: sipTrunk.connectionSipRegistrationRealm,
+        proxy: sipTrunk.connectionSipRegistrationProxy
+      });
+      
+      const registerResponse = await this.sendRequest(registerRequest);
+      
+      if (registerResponse.janus === 'success' || registerResponse.plugindata?.data?.result === 'ok') {
+        // Store the registration info
+        this.sipTrunks.set(sipTrunk.id, {
+          sessionId,
+          handleId,
+          status: 'registered',
+          lastCheck: new Date()
+        });
+        
+        console.log(`✅ SIP trunk successfully registered with NetSapiens: ${sipTrunk.name}`);
+        return { success: true };
+      } else {
+        const errorReason = registerResponse.error?.reason || 
+                           registerResponse.plugindata?.data?.error || 
+                           'Registration failed';
+        console.error(`❌ SIP registration failed: ${errorReason}`);
+        return { success: false, error: errorReason };
+      }
+    } catch (error: any) {
+      console.error(`❌ Error during SIP trunk registration: ${error.message}`);
+      return { success: false, error: error.message };
+    }
+  }
+
+  async unregisterSipTrunk(trunkId: string): Promise<{ success: boolean; error?: string }> {
+    const trunkInfo = this.sipTrunks.get(trunkId);
+    if (!trunkInfo) {
+      return { success: false, error: 'SIP trunk not found in registry' };
+    }
+
+    if (!this.isConnected) {
+      this.sipTrunks.delete(trunkId);
+      return { success: true };
+    }
+
+    try {
+      // Unregister SIP trunk
       const sessionResponse = await axios.post(`${this.httpUrl}`, {
         janus: 'create',
         transaction: `create_session_${Date.now()}`

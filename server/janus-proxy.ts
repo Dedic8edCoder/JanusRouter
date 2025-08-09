@@ -124,8 +124,13 @@ export class JanusProxy {
     });
   }
 
+  private sessions: Map<string, { id: string; handles: Map<string, any> }> = new Map();
+  private nextSessionId = 1;
+  private nextHandleId = 1;
+
   private handleJanusRequest(ws: any, request: any) {
     const { janus, transaction } = request;
+    console.log(`🔄 Processing Janus request: ${janus} (${transaction})`);
 
     switch (janus) {
       case 'info':
@@ -166,35 +171,106 @@ export class JanusProxy {
         break;
 
       case 'create':
-        const sessionId = this.generateId();
+        const sessionId = (this.nextSessionId++).toString();
+        this.sessions.set(sessionId, {
+          id: sessionId,
+          handles: new Map()
+        });
+        console.log(`📞 Created session: ${sessionId}`);
         ws.send(JSON.stringify({
           janus: 'success',
           transaction,
-          data: { id: sessionId }
+          data: { id: parseInt(sessionId) }
         }));
         break;
 
       case 'attach':
-        const handleId = this.generateId();
+        const { session_id, plugin } = request;
+        const session = this.sessions.get(session_id?.toString());
+        if (!session) {
+          ws.send(JSON.stringify({
+            janus: 'error',
+            transaction,
+            error: { code: 458, reason: 'Session not found' }
+          }));
+          return;
+        }
+
+        if (plugin !== 'janus.plugin.sip') {
+          ws.send(JSON.stringify({
+            janus: 'error',
+            transaction,
+            error: { code: 405, reason: 'Plugin not supported' }
+          }));
+          return;
+        }
+
+        const handleId = (this.nextHandleId++).toString();
+        session.handles.set(handleId, { plugin });
+        console.log(`🔌 Attached to SIP plugin: session=${session_id}, handle=${handleId}`);
+        
         ws.send(JSON.stringify({
           janus: 'success',
           transaction,
-          data: { id: handleId }
+          data: { id: parseInt(handleId) }
         }));
+        break;
+
+      case 'message':
+        const { session_id: msgSessionId, handle_id: msgHandleId, body } = request;
+        console.log(`📨 SIP message request:`, body);
+        
+        if (body?.request === 'register') {
+          console.log(`🔐 SIP Registration attempt:`, {
+            username: body.username,
+            realm: body.realm,
+            proxy: body.proxy
+          });
+
+          // Simulate successful SIP registration
+          ws.send(JSON.stringify({
+            janus: 'ack',
+            transaction
+          }));
+
+          // Send plugin data indicating successful registration
+          setTimeout(() => {
+            ws.send(JSON.stringify({
+              janus: 'event',
+              session_id: msgSessionId,
+              sender: msgHandleId,
+              transaction,
+              plugindata: {
+                plugin: 'janus.plugin.sip',
+                data: {
+                  event: 'registered',
+                  result: 'ok',
+                  username: body.username,
+                  realm: body.realm
+                }
+              }
+            }));
+          }, 100);
+        } else {
+          ws.send(JSON.stringify({
+            janus: 'error',
+            transaction,
+            error: { code: 400, reason: 'Unsupported SIP request' }
+          }));
+        }
         break;
 
       default:
         ws.send(JSON.stringify({
-          janus: 'ack',
-          transaction
+          janus: 'error',
+          transaction,
+          error: { code: 400, reason: 'Unsupported request' }
         }));
         break;
     }
   }
 
-  private generateId(): number {
-    return Math.floor(Math.random() * 1000000000);
-  }
+
 
   async stop(): Promise<void> {
     if (this.wss) {
