@@ -159,6 +159,20 @@ export function ViewSipTrunkModal({ isOpen, onClose, trunk }: ViewSipTrunkModalP
                     </div>
                   </div>
                 </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Origination Match Pattern</label>
+                    <div className="mt-1 px-3 py-2 bg-gray-50 border rounded-md text-sm font-mono">
+                      {formatValue(trunk.connectionOrigMatchPattern)}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Termination Match Pattern</label>
+                    <div className="mt-1 px-3 py-2 bg-gray-50 border rounded-md text-sm font-mono">
+                      {formatValue(trunk.connectionTermMatchPattern)}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}

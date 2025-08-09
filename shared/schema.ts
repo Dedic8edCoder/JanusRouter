@@ -134,6 +134,8 @@ export const sipTrunks = pgTable("sip_trunks", {
   description: text("description"),
   dialPlan: varchar("dial_plan"),
   dialPolicy: varchar("dial_policy"),
+  connectionOrigMatchPattern: varchar("connection_orig_match_pattern"),
+  connectionTermMatchPattern: varchar("connection_term_match_pattern"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

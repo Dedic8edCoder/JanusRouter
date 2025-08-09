@@ -99,6 +99,8 @@ export function CreateSipTrunkModal({ isOpen, onClose }: CreateSipTrunkModalProp
         description: selectedConnection.description,
         dialPlan: selectedConnection["dial-plan"],
         dialPolicy: selectedConnection["dial-policy"],
+        connectionOrigMatchPattern: selectedConnection["connection-orig-match-pattern"],
+        connectionTermMatchPattern: selectedConnection["connection-term-match-pattern"],
         // Generate AOR and auth user from connection data
         aor: `${selectedConnection["connection-sip-registration-username"]}@${selectedConnection.domain}`,
         authUser: selectedConnection["connection-sip-registration-username"],
