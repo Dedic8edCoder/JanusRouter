@@ -39,10 +39,10 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
     enabled: isOpen,
   });
 
-  // Fetch domains for selected reseller
-  const { data: domains, isLoading: domainsLoading } = useQuery({
-    queryKey: ["/api/domains", selectedResellerId],
-    enabled: isOpen && !!selectedResellerId,
+  // Fetch all domains and filter client-side for the selected reseller
+  const { data: allDomains, isLoading: domainsLoading } = useQuery({
+    queryKey: ["/api/domains"],
+    enabled: isOpen,
   });
 
   // Fetch WhatsApp numbers for selected domain
@@ -58,17 +58,17 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
   });
 
   // Filter WhatsApp numbers for the selected domain
-  const whatsappNumbers = allWhatsappNumbers?.filter((number: any) => 
+  const whatsappNumbers = (allWhatsappNumbers as any[])?.filter((number: any) => 
     number.account?.domainId === selectedDomainId
   ) || [];
 
   // Filter NetSapiens entities for the selected domain
-  const netsapiensEntities = allNetsapiensEntities?.filter((entity: any) => 
+  const netsapiensEntities = (allNetsapiensEntities as any[])?.filter((entity: any) => 
     entity.domainId === selectedDomainId
   ) || [];
 
   // Filter domains for the selected reseller
-  const filteredDomains = domains?.filter((domain: any) => 
+  const filteredDomains = (allDomains as any[])?.filter((domain: any) => 
     domain.resellerId === selectedResellerId
   ) || [];
 
@@ -178,7 +178,7 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {resellers?.map((reseller: any) => (
+                  {(resellers as any[])?.map((reseller: any) => (
                     <SelectItem key={reseller.id} value={reseller.id}>
                       {reseller.name}
                     </SelectItem>
@@ -296,7 +296,8 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
                       min="1"
                       placeholder="1"
                       {...field}
-                      onChange={(e) => field.onChange(parseInt(e.target.value))}
+                      value={field.value || ""}
+                      onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : "")}
                       data-testid="input-priority"
                     />
                   </FormControl>
