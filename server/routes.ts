@@ -966,6 +966,106 @@ fetch(url, options)
     }
   });
 
+  // Bulk sync all SIP trunks with Janus Gateway
+  app.post('/api/janus/sip-trunks/sync-all', isAuthenticated, async (req, res) => {
+    try {
+      console.log('🔄 Starting bulk synchronization of all SIP trunks with Janus Gateway');
+      
+      const allTrunks = await storage.getSipTrunks();
+      console.log(`📊 Found ${allTrunks.length} SIP trunks to synchronize`);
+      
+      const syncResults = [];
+      let successCount = 0;
+      let failureCount = 0;
+
+      for (const trunk of allTrunks) {
+        try {
+          console.log(`🔄 Syncing trunk: ${trunk.name} (ID: ${trunk.id})`);
+          
+          // Get domain information for this trunk
+          const domain = await storage.getDomain(trunk.domainId);
+          if (!domain) {
+            console.log(`⚠️ No domain found for trunk ${trunk.name}`);
+            continue;
+          }
+
+          // Prepare trunk data with domain info for Janus registration
+          const trunkData = {
+            ...trunk,
+            domain: domain.name,
+            netsapiensDomainCode: domain.netsapiensDomainCode
+          };
+
+          const result = await janusClient.registerSipTrunk(trunkData);
+          
+          if (result.success) {
+            successCount++;
+            await storage.updateSipTrunk(trunk.id, {
+              status: 'active',
+              lastError: null,
+              updatedAt: new Date()
+            });
+            console.log(`✅ Successfully synced trunk: ${trunk.name}`);
+          } else {
+            failureCount++;
+            await storage.updateSipTrunk(trunk.id, {
+              status: 'error',
+              lastError: result.error || 'Registration failed',
+              updatedAt: new Date()
+            });
+            console.log(`❌ Failed to sync trunk: ${trunk.name} - ${result.error}`);
+          }
+
+          syncResults.push({
+            trunkId: trunk.id,
+            trunkName: trunk.name,
+            domainName: domain.name,
+            success: result.success,
+            error: result.error,
+            janusConnected: janusClient.isJanusConnected()
+          });
+
+        } catch (error: any) {
+          failureCount++;
+          console.error(`❌ Error syncing trunk ${trunk.name}:`, error.message);
+          
+          await storage.updateSipTrunk(trunk.id, {
+            status: 'error',
+            lastError: `Sync error: ${error.message}`,
+            updatedAt: new Date()
+          });
+
+          syncResults.push({
+            trunkId: trunk.id,
+            trunkName: trunk.name,
+            success: false,
+            error: error.message,
+            janusConnected: janusClient.isJanusConnected()
+          });
+        }
+      }
+
+      console.log(`📊 Bulk sync completed: ${successCount} success, ${failureCount} failures`);
+
+      res.json({
+        message: 'Bulk SIP trunk synchronization completed',
+        totalTrunks: allTrunks.length,
+        successCount,
+        failureCount,
+        janusConnected: janusClient.isJanusConnected(),
+        results: syncResults,
+        timestamp: new Date().toISOString()
+      });
+
+    } catch (error: any) {
+      console.error('❌ Error in bulk SIP trunk synchronization:', error);
+      res.status(500).json({ 
+        message: 'Failed to perform bulk SIP trunk synchronization',
+        error: error.message 
+      });
+    }
+  });
+
   // Get detailed SIP trunk configuration for Janus Gateway view
   app.get('/api/janus/sip-trunks/:id/config', isAuthenticated, async (req, res) => {
     try {
