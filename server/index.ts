@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { startJanusSimulator } from "./janus-simulator";
 
 const app = express();
 app.use(express.json());
@@ -37,6 +38,11 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Start Janus Simulator on port 8088 if real Janus is not available
+  console.log('🔌 Starting Janus Gateway Simulator...');
+  const janusSimulator = startJanusSimulator(8088);
+  console.log('✅ Janus Gateway Simulator started on port 8088');
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

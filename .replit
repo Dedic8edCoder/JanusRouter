@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["git", "cmake", "gcc", "pkg-config", "autoconf", "automake", "libtool"]
+packages = ["git", "cmake", "gcc", "pkg-config", "autoconf", "automake", "libtool", "libmicrohttpd", "jansson", "libnice", "openssl", "srtp", "sofia_sip", "glib", "libopus", "libogg", "curl", "libwebsockets", "gengetopt", "doxygen", "graphviz", "docker"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -14,6 +14,10 @@ run = ["npm", "run", "start"]
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 8088
+externalPort = 3000
 
 [env]
 PORT = "5000"
