@@ -266,8 +266,8 @@ export default function JanusGateway() {
         return 'text-green-600';
       case 'good':
         return 'text-blue-600';
-      case 'offline (mock mode)':
-        return 'text-yellow-600';
+      case 'offline - janus gateway not running':
+        return 'text-red-600';
       case 'error':
         return 'text-red-600';
       default:
@@ -335,7 +335,8 @@ export default function JanusGateway() {
               <CardContent>
                 <div className="text-2xl font-bold flex items-center gap-2">
                   {janusStatus?.health === 'Excellent' && <CheckCircle className="h-5 w-5 text-green-500" />}
-                  {janusStatus?.health === 'Offline (Mock Mode)' && <AlertCircle className="h-5 w-5 text-yellow-500" />}
+                  {janusStatus?.health === 'Offline - Janus Gateway Not Running' && <XCircle className="h-5 w-5 text-red-500" />}
+                  {janusStatus?.health === 'Error' && <AlertCircle className="h-5 w-5 text-red-500" />}
                   {!janusStatus?.health && <XCircle className="h-5 w-5 text-red-500" />}
                   <span className={getStatusColor(janusStatus?.health || 'Unknown')}>
                     {janusStatus?.health || 'Unknown'}
@@ -391,12 +392,13 @@ export default function JanusGateway() {
 
           {/* Main Content Tabs */}
           <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
               <TabsTrigger value="plugins" data-testid="tab-plugins">Plugins</TabsTrigger>
               <TabsTrigger value="transports" data-testid="tab-transports">Transports</TabsTrigger>
               <TabsTrigger value="sessions" data-testid="tab-sessions">Sessions</TabsTrigger>
               <TabsTrigger value="sip-trunks" data-testid="tab-sip-trunks">SIP Trunks</TabsTrigger>
+              <TabsTrigger value="setup" data-testid="tab-setup">Setup</TabsTrigger>
             </TabsList>
 
             {/* Overview Tab */}
@@ -718,6 +720,199 @@ export default function JanusGateway() {
                   ))}
                 </div>
               )}
+            </TabsContent>
+
+            {/* Setup Tab */}
+            <TabsContent value="setup" className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold">Janus Gateway Setup & Configuration</h3>
+                <p className="text-sm text-muted-foreground">
+                  Instructions to configure and start the real Janus Gateway for NetSapiens SIP integration
+                </p>
+              </div>
+
+              {/* Current Status */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Activity className="h-5 w-5" />
+                    Current Gateway Status
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between p-4 rounded border">
+                    <div className="flex items-center gap-3">
+                      {janusStatus?.health === 'Excellent' ? (
+                        <CheckCircle className="h-8 w-8 text-green-500" />
+                      ) : (
+                        <XCircle className="h-8 w-8 text-red-500" />
+                      )}
+                      <div>
+                        <h4 className="font-medium">
+                          {janusStatus?.health === 'Excellent' ? 'Janus Gateway Running' : 'Janus Gateway Offline'}
+                        </h4>
+                        <p className="text-sm text-muted-foreground">
+                          {janusStatus?.health === 'Excellent' 
+                            ? 'Ready for SIP registration and call routing'
+                            : 'Gateway needs to be started for production use'
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant={janusStatus?.health === 'Excellent' ? "default" : "destructive"}>
+                      {janusStatus?.health || 'Offline'}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Configuration Instructions */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Settings className="h-5 w-5" />
+                      Gateway Configuration
+                    </CardTitle>
+                    <CardDescription>Basic configuration for SIP integration</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="bg-gray-50 p-4 rounded border">
+                      <h4 className="font-medium mb-2">Required Components:</h4>
+                      <ul className="text-sm space-y-1 text-muted-foreground">
+                        <li>• Janus Gateway 1.2.2+</li>
+                        <li>• SIP Plugin (janus.plugin.sip)</li>
+                        <li>• HTTP Transport</li>
+                        <li>• WebSocket Transport</li>
+                        <li>• Network connectivity to NetSapiens (154.72.8.194:5060)</li>
+                      </ul>
+                    </div>
+                    <div className="bg-blue-50 p-4 rounded border">
+                      <h4 className="font-medium mb-2">SIP Configuration:</h4>
+                      <ul className="text-sm space-y-1 text-muted-foreground">
+                        <li>• NetSapiens Proxy: 154.72.8.194:5060</li>
+                        <li>• Registration realm: Indian_ocean</li>
+                        <li>• Sample username: whatsappreg</li>
+                        <li>• UDP transport for SIP signaling</li>
+                      </ul>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Server className="h-5 w-5" />
+                      Start Gateway
+                    </CardTitle>
+                    <CardDescription>Commands to start Janus Gateway in Replit</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <h4 className="font-medium mb-2">Quick Start Command:</h4>
+                      <div className="bg-gray-900 text-green-400 p-3 rounded text-sm font-mono">
+                        janus -i 0.0.0.0 -p 8088 -P 8188 -d 7 &
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Starts gateway with HTTP on port 8088, WebSocket on 8188
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="font-medium mb-2">Check Status:</h4>
+                      <div className="bg-gray-900 text-green-400 p-3 rounded text-sm font-mono">
+                        curl http://localhost:8088/janus/info
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Verify gateway is running and accessible
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Advanced Configuration */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Globe className="h-5 w-5" />
+                    Production Configuration
+                  </CardTitle>
+                  <CardDescription>Advanced setup for production SIP registration</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="font-medium mb-3">Gateway Configuration File:</h4>
+                        <div className="bg-gray-900 text-green-400 p-3 rounded text-sm font-mono overflow-x-auto">
+                          <pre>{`general: {
+  debug_level = 7
+  interface = "0.0.0.0"
+  server_name = "TeleRoute Pro Gateway"
+  session_timeout = 60
+}
+
+media: {
+  rtp_port_range = "20000-40000"
+}
+
+nat: {
+  stun_server = "stun.l.google.com"
+  stun_port = 19302
+}`}</pre>
+                        </div>
+                      </div>
+                      <div>
+                        <h4 className="font-medium mb-3">SIP Plugin Configuration:</h4>
+                        <div className="bg-gray-900 text-green-400 p-3 rounded text-sm font-mono overflow-x-auto">
+                          <pre>{`general: {
+  local_ip = "0.0.0.0"
+  keepalive_interval = 120
+  register_ttl = 3600
+  user_agent = "TeleRoute Pro Gateway"
+  events = true
+  behind_nat = true
+}`}</pre>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="font-medium mb-3">Network Requirements:</h4>
+                      <div className="bg-yellow-50 p-4 rounded border">
+                        <ul className="text-sm space-y-2">
+                          <li>• <strong>Outbound UDP 5060:</strong> SIP signaling to NetSapiens proxy</li>
+                          <li>• <strong>Outbound RTP 20000-40000:</strong> Media streams</li>
+                          <li>• <strong>Inbound HTTP 8088:</strong> Janus API access</li>
+                          <li>• <strong>Inbound WebSocket 8188:</strong> Real-time communication</li>
+                          <li>• <strong>STUN Access:</strong> For NAT traversal (stun.l.google.com:19302)</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      <Button 
+                        onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/janus/status"] })}
+                        variant="outline"
+                        size="sm"
+                        data-testid="button-refresh-status"
+                      >
+                        <RefreshCw className="h-4 w-4 mr-2" />
+                        Refresh Status
+                      </Button>
+                      <Button 
+                        onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/janus/info"] })}
+                        variant="outline"
+                        size="sm"
+                        data-testid="button-refresh-info"
+                      >
+                        <Server className="h-4 w-4 mr-2" />
+                        Refresh Info
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>
