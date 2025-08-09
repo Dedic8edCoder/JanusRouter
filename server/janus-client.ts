@@ -310,12 +310,19 @@ export class JanusClient {
       return { success: false, error };
     }
 
-    // Try WebSocket-based SIP registration if HTTP API not available
-    if (!await this.testHttpConnection()) {
-      console.log('📡 HTTP API not available, attempting SIP REGISTER via WebSocket protocol');
-      return await this.registerSipTrunkViaWebSocket(sipTrunk);
+    // Try HTTP API first for real SIP REGISTER
+    if (await this.testHttpConnection()) {
+      console.log('📡 Using real Janus Gateway HTTP API for SIP REGISTER');
+      return await this.registerSipTrunkViaHttp(sipTrunk);
     }
 
+    // Fallback to WebSocket if HTTP not available
+    console.log('📡 HTTP API not available, attempting SIP REGISTER via WebSocket protocol');
+    return await this.registerSipTrunkViaWebSocket(sipTrunk);
+  }
+
+  // NEW METHOD: Register SIP trunk via HTTP API
+  private async registerSipTrunkViaHttp(sipTrunk: any): Promise<{ success: boolean; error?: string }> {
     try {
       // Step 1: Create Janus session for SIP plugin
       const sessionId = await this.createJanusSession();
