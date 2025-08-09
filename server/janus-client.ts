@@ -29,7 +29,7 @@ export class JanusClient {
   private messageQueue: Map<string, { resolve: Function; reject: Function; timeout: NodeJS.Timeout }> = new Map();
 
   constructor(
-    httpUrl = 'http://localhost:8088/janus',
+    httpUrl = 'http://localhost:8089/janus',
     wsUrl = 'ws://localhost:8188'
   ) {
     this.httpUrl = httpUrl;
