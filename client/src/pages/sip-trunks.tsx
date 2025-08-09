@@ -7,11 +7,13 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
 import { CreateSipTrunkModal } from "@/components/CreateSipTrunkModal";
+import { EditSipTrunkModal } from "@/components/EditSipTrunkModal";
 import { ViewSipTrunkModal } from "@/components/ViewSipTrunkModal";
 
 export default function SipTrunks() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editTrunk, setEditTrunk] = useState<any>(null);
   const [viewTrunk, setViewTrunk] = useState<any>(null);
 
   const { data: sipTrunks = [], isLoading } = useQuery<any[]>({
@@ -175,6 +177,7 @@ export default function SipTrunks() {
                           </button>
                           <button 
                             className="text-primary hover:text-blue-800"
+                            onClick={() => setEditTrunk(trunk)}
                             data-testid={`button-edit-${trunk.id}`}
                             title="Edit trunk"
                           >
@@ -219,6 +222,12 @@ export default function SipTrunks() {
       <CreateSipTrunkModal 
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+      />
+
+      <EditSipTrunkModal 
+        isOpen={!!editTrunk}
+        onClose={() => setEditTrunk(null)}
+        trunk={editTrunk}
       />
 
       <ViewSipTrunkModal 
