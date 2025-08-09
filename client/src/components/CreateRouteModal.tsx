@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +19,8 @@ interface CreateRouteModalProps {
 
 export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
   const { toast } = useToast();
+  const [selectedResellerId, setSelectedResellerId] = useState<string>("");
+  const [selectedDomainId, setSelectedDomainId] = useState<string>("");
   
   const form = useForm<InsertCallRoute>({
     resolver: zodResolver(insertCallRouteSchema),
@@ -31,15 +33,60 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
     },
   });
 
-  const { data: whatsappNumbers, isLoading: whatsappLoading } = useQuery({
-    queryKey: ["/api/whatsapp-numbers"],
+  // Fetch resellers
+  const { data: resellers, isLoading: resellersLoading } = useQuery({
+    queryKey: ["/api/resellers"],
     enabled: isOpen,
   });
 
-  const { data: netsapiensEntities, isLoading: netsapiensLoading } = useQuery({
-    queryKey: ["/api/netsapiens-entities"],
-    enabled: isOpen,
+  // Fetch domains for selected reseller
+  const { data: domains, isLoading: domainsLoading } = useQuery({
+    queryKey: ["/api/domains", selectedResellerId],
+    enabled: isOpen && !!selectedResellerId,
   });
+
+  // Fetch WhatsApp numbers for selected domain
+  const { data: allWhatsappNumbers, isLoading: whatsappLoading } = useQuery({
+    queryKey: ["/api/whatsapp-numbers"],
+    enabled: isOpen && !!selectedDomainId,
+  });
+
+  // Fetch NetSapiens entities for selected domain
+  const { data: allNetsapiensEntities, isLoading: netsapiensLoading } = useQuery({
+    queryKey: ["/api/netsapiens-entities"],
+    enabled: isOpen && !!selectedDomainId,
+  });
+
+  // Filter WhatsApp numbers for the selected domain
+  const whatsappNumbers = allWhatsappNumbers?.filter((number: any) => 
+    number.account?.domainId === selectedDomainId
+  ) || [];
+
+  // Filter NetSapiens entities for the selected domain
+  const netsapiensEntities = allNetsapiensEntities?.filter((entity: any) => 
+    entity.domainId === selectedDomainId
+  ) || [];
+
+  // Filter domains for the selected reseller
+  const filteredDomains = domains?.filter((domain: any) => 
+    domain.resellerId === selectedResellerId
+  ) || [];
+
+  // Reset form fields when selections change
+  useEffect(() => {
+    if (!selectedResellerId) {
+      setSelectedDomainId("");
+      form.setValue("whatsappNumberId", "");
+      form.setValue("netsapiensEntityId", "");
+    }
+  }, [selectedResellerId, form]);
+
+  useEffect(() => {
+    if (!selectedDomainId) {
+      form.setValue("whatsappNumberId", "");
+      form.setValue("netsapiensEntityId", "");
+    }
+  }, [selectedDomainId, form]);
 
   const createRouteMutation = useMutation({
     mutationFn: async (data: InsertCallRoute) => {
@@ -82,6 +129,8 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
 
   const handleClose = () => {
     form.reset();
+    setSelectedResellerId("");
+    setSelectedDomainId("");
     onClose();
   };
 
@@ -115,22 +164,82 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
               )}
             />
 
+            {/* Step 1: Select Reseller */}
+            <FormItem>
+              <FormLabel>Reseller</FormLabel>
+              <Select 
+                onValueChange={setSelectedResellerId} 
+                value={selectedResellerId}
+                disabled={resellersLoading}
+              >
+                <FormControl>
+                  <SelectTrigger data-testid="select-reseller">
+                    <SelectValue placeholder={resellersLoading ? "Loading resellers..." : "Select Reseller"} />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {resellers?.map((reseller: any) => (
+                    <SelectItem key={reseller.id} value={reseller.id}>
+                      {reseller.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormItem>
+
+            {/* Step 2: Select Domain */}
+            <FormItem>
+              <FormLabel>Domain</FormLabel>
+              <Select 
+                onValueChange={setSelectedDomainId} 
+                value={selectedDomainId}
+                disabled={!selectedResellerId || domainsLoading}
+              >
+                <FormControl>
+                  <SelectTrigger data-testid="select-domain">
+                    <SelectValue placeholder={
+                      !selectedResellerId ? "Select reseller first" :
+                      domainsLoading ? "Loading domains..." : 
+                      "Select Domain"
+                    } />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {filteredDomains?.map((domain: any) => (
+                    <SelectItem key={domain.id} value={domain.id}>
+                      {domain.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormItem>
+
+            {/* Step 3: Select WhatsApp Number */}
             <FormField
               control={form.control}
               name="whatsappNumberId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>WhatsApp Number</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    disabled={!selectedDomainId || whatsappLoading}
+                  >
                     <FormControl>
                       <SelectTrigger data-testid="select-whatsapp-number">
-                        <SelectValue placeholder="Select WhatsApp Number" />
+                        <SelectValue placeholder={
+                          !selectedDomainId ? "Select domain first" :
+                          whatsappLoading ? "Loading WhatsApp numbers..." :
+                          whatsappNumbers.length === 0 ? "No WhatsApp numbers available for this domain" :
+                          "Select WhatsApp Number"
+                        } />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {whatsappNumbers?.map((number: any) => (
                         <SelectItem key={number.id} value={number.id}>
-                          {number.phoneNumber} - {number.account?.domain?.name}
+                          {number.phoneNumber}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -140,22 +249,32 @@ export function CreateRouteModal({ isOpen, onClose }: CreateRouteModalProps) {
               )}
             />
 
+            {/* Step 4: Select NetSapiens Entity */}
             <FormField
               control={form.control}
               name="netsapiensEntityId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>NetSapiens Entity</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    disabled={!selectedDomainId || netsapiensLoading}
+                  >
                     <FormControl>
                       <SelectTrigger data-testid="select-netsapiens-entity">
-                        <SelectValue placeholder="Select NetSapiens Entity" />
+                        <SelectValue placeholder={
+                          !selectedDomainId ? "Select domain first" :
+                          netsapiensLoading ? "Loading NetSapiens entities..." :
+                          netsapiensEntities.length === 0 ? "No NetSapiens entities available for this domain" :
+                          "Select NetSapiens Entity"
+                        } />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {netsapiensEntities?.map((entity: any) => (
                         <SelectItem key={entity.id} value={entity.id}>
-                          {entity.name} ({entity.entityType}) - {entity.account?.domain?.name}
+                          {entity.name} ({entity.entityType})
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -69,7 +69,11 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
-## August 2025 - NetSapiens Real-Time Data Integration
+## August 2025 - Call Routes Enhancement & NetSapiens Integration
+- ✅ **Cascading Dropdown UI**: Implemented hierarchical selection flow (Reseller → Domain → WhatsApp Numbers & NetSapiens Entities)
+- ✅ **Call Routes Functionality**: Fixed database relationships and implemented complete CRUD operations for call routes
+- ✅ **Domain-Specific Filtering**: WhatsApp numbers and NetSapiens entities now filter based on selected domain
+- ✅ **Enhanced User Experience**: Dynamic placeholders and loading states for better form usability
 - ✅ **Connection Match Patterns**: Added database fields for connection-orig-match-pattern and connection-term-match-pattern
 - ✅ **Domain Field Separation**: Resolved naming conflict between NetSapiens domain string and joined domain object
 - ✅ **Real-Time Cache Control**: Eliminated caching issues in NetSapiens connections dropdown with aggressive cache invalidation
