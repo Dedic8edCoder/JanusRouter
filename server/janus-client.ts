@@ -317,6 +317,42 @@ export class JanusClient {
     return trunkInfo ? { status: trunkInfo.status, lastCheck: trunkInfo.lastCheck } : null;
   }
 
+  // Check SIP trunk registration status with NetSapiens
+  async checkSipTrunkRegistration(sipTrunkId: string): Promise<{ registered: boolean; error?: string }> {
+    const trunkInfo = this.sipTrunks.get(sipTrunkId);
+    
+    if (!this.isConnected || !trunkInfo || trunkInfo.sessionId === 'fallback') {
+      return { registered: false, error: 'Janus Gateway not connected or trunk not found' };
+    }
+
+    try {
+      // Query the SIP plugin for registration status
+      const statusResponse = await axios.post(`${this.httpUrl}/${trunkInfo.sessionId}/${trunkInfo.handleId}`, {
+        janus: 'message',
+        transaction: `status_${Date.now()}`,
+        body: {
+          request: 'list'
+        }
+      });
+
+      if (statusResponse.data.janus === 'success' && statusResponse.data.plugindata?.data?.list) {
+        // Check if our registration is in the list
+        const registrations = statusResponse.data.plugindata.data.list;
+        const isRegistered = registrations.some((reg: any) => 
+          reg.username && reg.display_name && reg.registration === 'registered'
+        );
+        
+        return { registered: isRegistered };
+      } else {
+        return { registered: false, error: 'Unable to retrieve registration status' };
+      }
+
+    } catch (error: any) {
+      console.error('❌ Error checking SIP trunk registration status:', error.message);
+      return { registered: false, error: error.message };
+    }
+  }
+
   // Get all SIP trunks registered with Janus
   getAllSipTrunks(): Array<{ id: string; status: string; lastCheck: Date }> {
     return Array.from(this.sipTrunks.entries()).map(([id, info]) => ({

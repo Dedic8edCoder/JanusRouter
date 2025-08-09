@@ -484,26 +484,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       
-      // Get trunk info before deletion for Janus unregistration
+      // Get trunk info before deletion for validation and Janus unregistration
       const trunk = await storage.getSipTrunk(id);
-      if (trunk) {
-        console.log(`🔄 Unregistering SIP trunk from Janus Gateway: ${trunk.name}`);
-        
-        // Unregister from Janus Gateway
-        const janusResult = await janusClient.unregisterSipTrunk(id);
-        if (!janusResult.success) {
-          console.warn(`⚠️ Janus Gateway unregistration failed for trunk ${trunk.name}: ${janusResult.error}`);
-        } else {
-          console.log(`✅ SIP trunk unregistered successfully: ${trunk.name}`);
-        }
+      if (!trunk) {
+        return res.status(404).json({ message: "SIP trunk not found" });
+      }
+
+      console.log(`🔍 Checking dependencies for SIP trunk deletion: ${trunk.name}`);
+
+      // Check if any call routes exist for this domain
+      // Since routes connect WhatsApp numbers to NetSapiens entities within a domain,
+      // and SIP trunks provide the connectivity for that domain
+      const routes = await storage.getCallRoutes();
+      const domainRoutes = routes.filter(route => {
+        // Check if the route's WhatsApp number or NetSapiens entity belongs to this trunk's domain
+        return (route.whatsappNumber?.account?.domain?.id === trunk.domainId) ||
+               (route.netsapiensEntity?.domainId === trunk.domainId);
+      });
+
+      if (domainRoutes.length > 0) {
+        console.log(`❌ Cannot delete SIP trunk ${trunk.name}: ${domainRoutes.length} active routes depend on it`);
+        return res.status(400).json({
+          message: `Cannot delete SIP trunk "${trunk.name}". This trunk provides connectivity for ${domainRoutes.length} active call route(s) in the domain. Please remove or reassign the following routes first:`,
+          dependentRoutes: domainRoutes.map(route => ({
+            id: route.id,
+            name: route.routeName,
+            whatsappNumber: route.whatsappNumber?.phoneNumber,
+            netsapiensEntity: route.netsapiensEntity?.name
+          }))
+        });
+      }
+
+      console.log(`🔄 Unregistering SIP trunk from Janus Gateway: ${trunk.name}`);
+      
+      // Unregister from Janus Gateway
+      const janusResult = await janusClient.unregisterSipTrunk(id);
+      if (!janusResult.success) {
+        console.warn(`⚠️ Janus Gateway unregistration failed for trunk ${trunk.name}: ${janusResult.error}`);
+        // Continue with deletion even if Janus unregistration fails
+      } else {
+        console.log(`✅ SIP trunk unregistered successfully from Janus Gateway: ${trunk.name}`);
       }
 
       // Delete from database
       await storage.deleteSipTrunk(id);
+      console.log(`✅ SIP trunk deleted successfully: ${trunk.name}`);
       res.status(204).send();
-    } catch (error) {
+      
+    } catch (error: any) {
       console.error("Error deleting SIP trunk:", error);
-      res.status(500).json({ message: "Failed to delete SIP trunk" });
+      res.status(500).json({ 
+        message: "Failed to delete SIP trunk",
+        error: error.message 
+      });
     }
   });
 
