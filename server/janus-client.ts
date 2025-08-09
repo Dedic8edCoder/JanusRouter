@@ -37,18 +37,22 @@ export class JanusClient {
 
   async connect(): Promise<boolean> {
     try {
+      console.log('Attempting to connect to Janus Gateway at:', this.httpUrl);
+      
       // Test HTTP API connection
       const response = await axios.get(`${this.httpUrl}/info`, {
         timeout: 5000
       });
       
-      if (response.data.janus === 'server_info') {
+      console.log('Janus response:', response.data);
+      
+      if (response.data && (response.data.janus === 'server_info' || response.data.name)) {
         this.isConnected = true;
-        console.log('✅ Connected to Janus Gateway:', response.data.name, response.data.version);
+        console.log('Connected to Janus Gateway:', response.data.name || 'Janus Gateway', response.data.version || 'Unknown version');
         return true;
       }
-    } catch (error) {
-      console.warn('⚠️ Could not connect to Janus Gateway, using fallback mode');
+    } catch (error: any) {
+      console.log('Could not connect to Janus Gateway:', error.message);
       this.isConnected = false;
     }
     
