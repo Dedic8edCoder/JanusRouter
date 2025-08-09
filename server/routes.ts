@@ -3,7 +3,6 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { janusClient } from "./janus-client";
-import { janusClient } from "./janus-client";
 import {
   insertResellerSchema,
   insertDomainSchema,
