@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,7 @@ const editSipTrunkSchema = z.object({
   dialPolicy: z.string().optional(),
   connectionOrigMatchPattern: z.string().optional(),
   connectionTermMatchPattern: z.string().optional(),
+  connectionSipRegistrationProxy: z.string().optional(),
 });
 
 type EditSipTrunkForm = z.infer<typeof editSipTrunkSchema>;
@@ -57,6 +58,7 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
       dialPolicy: "",
       connectionOrigMatchPattern: "",
       connectionTermMatchPattern: "",
+      connectionSipRegistrationProxy: "",
     }
   });
 
@@ -78,6 +80,7 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
         dialPolicy: trunk.dialPolicy || "",
         connectionOrigMatchPattern: trunk.connectionOrigMatchPattern || "",
         connectionTermMatchPattern: trunk.connectionTermMatchPattern || "",
+        connectionSipRegistrationProxy: trunk.connectionSipRegistrationProxy || "",
       });
     }
   }, [trunk, form]);
@@ -124,6 +127,9 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
       <DialogContent className="sm:max-w-md" data-testid="modal-edit-sip-trunk">
         <DialogHeader>
           <DialogTitle>Edit SIP Trunk</DialogTitle>
+          <DialogDescription>
+            Update the SIP trunk configuration including proxy IP address for Janus Gateway integration.
+          </DialogDescription>
         </DialogHeader>
         
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -287,6 +293,19 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
                 data-testid="input-connection-term-match-pattern"
               />
             </div>
+          </div>
+
+          <div>
+            <Label htmlFor="connectionSipRegistrationProxy">SIP Proxy IP Address *</Label>
+            <Input
+              id="connectionSipRegistrationProxy"
+              {...form.register("connectionSipRegistrationProxy")}
+              placeholder="Enter proxy IP address (e.g., 192.168.1.100)"
+              data-testid="input-connection-sip-registration-proxy"
+            />
+            <p className="text-sm text-gray-500 mt-1">
+              The IP address where SIP registration requests will be sent for Janus Gateway integration
+            </p>
           </div>
 
           <div className="flex justify-end space-x-2 pt-4">
