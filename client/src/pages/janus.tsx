@@ -682,7 +682,7 @@ export default function JanusGateway() {
                               onClick={() => handleViewSipTrunk(trunk)}
                               data-testid={`button-view-trunk-${trunk.id}`}
                             >
-                              View Details
+                              View Janus Config
                             </Button>
                             {!trunk.janusStatus?.inJanus && (
                               <Button 
@@ -708,6 +708,381 @@ export default function JanusGateway() {
           </Tabs>
         </div>
       </main>
+
+      {/* SIP Trunk Janus Configuration Modal */}
+      {showTrunkModal && selectedTrunk && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden">
+            <div className="flex items-center justify-between p-6 border-b">
+              <h2 className="text-xl font-semibold flex items-center">
+                <Network className="h-5 w-5 mr-2" />
+                Janus Gateway Configuration: {selectedTrunk.name}
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowTrunkModal(false)}
+                data-testid="button-close-trunk-modal"
+              >
+                <XCircle className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <div className="p-6 overflow-y-auto max-h-[70vh]">
+              <Tabs defaultValue="janus-config" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="janus-config">Janus Configuration</TabsTrigger>
+                  <TabsTrigger value="registration">Registration Status</TabsTrigger>
+                  <TabsTrigger value="sip-params">SIP Parameters</TabsTrigger>
+                </TabsList>
+
+                {/* Janus Configuration Tab */}
+                <TabsContent value="janus-config" className="space-y-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* SIP Plugin Configuration */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Settings className="h-5 w-5" />
+                          SIP Plugin Configuration
+                        </CardTitle>
+                        <CardDescription>Janus SIP plugin registration parameters</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="space-y-3 text-sm font-mono">
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Plugin ID:</strong>
+                            <p className="text-gray-900">janus.plugin.sip</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Username:</strong>
+                            <p className="text-gray-900">{selectedTrunk.aor?.split('@')[0] || 'N/A'}</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Display Name:</strong>
+                            <p className="text-gray-900">{selectedTrunk.name}</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Proxy URL:</strong>
+                            <p className="text-gray-900">sip:{selectedTrunk.aor?.split('@')[1] || 'unknown'}:5060</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Registration Type:</strong>
+                            <p className="text-gray-900">register</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Janus Session Configuration */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Server className="h-5 w-5" />
+                          Gateway Session Config
+                        </CardTitle>
+                        <CardDescription>WebRTC to SIP bridging configuration</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="space-y-3 text-sm font-mono">
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Session Timeout:</strong>
+                            <p className="text-gray-900">{janusInfo?.session_timeout || 60}s</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">DTLS Timeout:</strong>
+                            <p className="text-gray-900">{janusInfo?.dtls_timeout || 60000}ms</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">RTP Engine:</strong>
+                            <p className="text-gray-900">Janus Media Server</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Codec Support:</strong>
+                            <p className="text-gray-900">PCMU, PCMA, G.722, Opus</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded border">
+                            <strong className="text-gray-700">Transport:</strong>
+                            <p className="text-gray-900">UDP/RTP + WebRTC</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Janus Gateway Commands */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Activity className="h-5 w-5" />
+                        Gateway Commands & Configuration
+                      </CardTitle>
+                      <CardDescription>JSON commands sent to Janus Gateway for this trunk</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-2">Registration Command:</h4>
+                          <div className="bg-gray-900 text-green-400 p-4 rounded text-sm font-mono overflow-x-auto">
+                            <pre>{JSON.stringify({
+                              janus: "message",
+                              transaction: `register_${selectedTrunk.id}`,
+                              body: {
+                                request: "register",
+                                username: selectedTrunk.aor?.split('@')[0] || 'username',
+                                display_name: selectedTrunk.name,
+                                proxy: `sip:${selectedTrunk.aor?.split('@')[1] || 'proxy.netsapiens.com'}:5060`,
+                                secret: "***hidden***",
+                                authuser: selectedTrunk.aor?.split('@')[0] || 'username'
+                              }
+                            }, null, 2)}</pre>
+                          </div>
+                        </div>
+
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-2">Call Setup Command:</h4>
+                          <div className="bg-gray-900 text-green-400 p-4 rounded text-sm font-mono overflow-x-auto">
+                            <pre>{JSON.stringify({
+                              janus: "message",
+                              transaction: `call_${selectedTrunk.id}`,
+                              body: {
+                                request: "call",
+                                username: selectedTrunk.aor?.split('@')[0] || 'username',
+                                uri: "sip:destination@domain.com"
+                              },
+                              jsep: {
+                                type: "offer",
+                                sdp: "v=0\r\no=- ... [WebRTC SDP]"
+                              }
+                            }, null, 2)}</pre>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* Registration Status Tab */}
+                <TabsContent value="registration" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <CheckCircle className="h-5 w-5" />
+                        Registration Status & Health
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <div>
+                            <strong>Janus Gateway Status:</strong>
+                            <div className={`mt-1 inline-flex items-center px-3 py-1 text-sm font-medium rounded-full ${
+                              selectedTrunk.janusStatus?.inJanus
+                                ? selectedTrunk.janusStatus.status === 'registered'
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-yellow-100 text-yellow-800'
+                                : 'bg-red-100 text-red-800'
+                            }`}>
+                              {selectedTrunk.janusStatus?.inJanus 
+                                ? selectedTrunk.janusStatus.status === 'registered' 
+                                  ? '✓ Registered'
+                                  : '⚠ ' + selectedTrunk.janusStatus.status
+                                : '✗ Not Registered'
+                              }
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <strong>Last Check:</strong>
+                            <p className="text-muted-foreground">
+                              {selectedTrunk.janusStatus?.lastCheck 
+                                ? new Date(selectedTrunk.janusStatus.lastCheck).toLocaleString()
+                                : 'Never'
+                              }
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <strong>Database Status:</strong>
+                            <div className={`mt-1 inline-flex items-center px-3 py-1 text-sm font-medium rounded-full ${
+                              selectedTrunk.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                            }`}>
+                              {selectedTrunk.status}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          <div>
+                            <strong>Gateway Health:</strong>
+                            <p className={`font-medium ${getStatusColor(janusStatus?.health || 'Unknown')}`}>
+                              {janusStatus?.health || 'Unknown'}
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <strong>Active Sessions:</strong>
+                            <p className="text-muted-foreground">{sessions?.length || 0}</p>
+                          </div>
+                          
+                          <div>
+                            <strong>SIP Plugin Status:</strong>
+                            <div className="inline-flex items-center px-3 py-1 text-sm font-medium rounded-full bg-green-100 text-green-800">
+                              ✓ Loaded & Active
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Registration Actions */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Manual Registration Controls</CardTitle>
+                      <CardDescription>Force registration or troubleshoot connection issues</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex gap-3">
+                        <Button 
+                          onClick={() => handleRegisterSipTrunk(selectedTrunk.id)}
+                          disabled={registerSipTrunkMutation.isPending}
+                          className="flex items-center gap-2"
+                        >
+                          {registerSipTrunkMutation.isPending ? (
+                            <RefreshCw className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <CheckCircle className="h-4 w-4" />
+                          )}
+                          Force Re-registration
+                        </Button>
+                        
+                        <Button variant="outline" disabled>
+                          <Network className="h-4 w-4 mr-2" />
+                          Test Connection
+                        </Button>
+                        
+                        <Button variant="outline" disabled>
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          Refresh Status
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* SIP Parameters Tab */}
+                <TabsContent value="sip-params" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Network className="h-5 w-5" />
+                        SIP Protocol Parameters
+                      </CardTitle>
+                      <CardDescription>Detailed SIP configuration and NetSapiens integration</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-gray-900">Registration Parameters</h4>
+                          <div className="space-y-3 text-sm">
+                            <div className="flex justify-between">
+                              <strong>Address of Record:</strong>
+                              <span className="font-mono">{selectedTrunk.aor}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>SIP Domain:</strong>
+                              <span className="font-mono">{selectedTrunk.aor?.split('@')[1] || 'N/A'}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>Username:</strong>
+                              <span className="font-mono">{selectedTrunk.aor?.split('@')[0] || 'N/A'}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>Registration Expiry:</strong>
+                              <span>3600 seconds</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>Transport Protocol:</strong>
+                              <span>UDP</span>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-gray-900">Media Configuration</h4>
+                          <div className="space-y-3 text-sm">
+                            <div className="flex justify-between">
+                              <strong>RTP Port Range:</strong>
+                              <span>10000-60000</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>Supported Codecs:</strong>
+                              <span>PCMU, PCMA, G.722</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>DTMF Mode:</strong>
+                              <span>RFC 2833</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>ICE Support:</strong>
+                              <span>Enabled</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <strong>SRTP:</strong>
+                              <span>Optional</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* NetSapiens Integration */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>NetSapiens Integration</CardTitle>
+                      <CardDescription>How this trunk connects to NetSapiens platform</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div className="bg-blue-50 p-4 rounded border border-blue-200">
+                          <h4 className="font-medium text-blue-900 mb-2">Call Flow Architecture</h4>
+                          <div className="text-sm text-blue-800 space-y-1">
+                            <p>1. <strong>WhatsApp Business API</strong> → Receives incoming call</p>
+                            <p>2. <strong>TeleRoute Pro</strong> → Routes call based on configured rules</p>
+                            <p>3. <strong>Janus Gateway</strong> → Converts WebRTC ↔ SIP protocol</p>
+                            <p>4. <strong>SIP Trunk</strong> → Authenticates with NetSapiens platform</p>
+                            <p>5. <strong>NetSapiens</strong> → Delivers call to destination</p>
+                          </div>
+                        </div>
+                        
+                        <div className="bg-green-50 p-4 rounded border border-green-200">
+                          <h4 className="font-medium text-green-900 mb-2">Technical Implementation</h4>
+                          <div className="text-sm text-green-800 space-y-1">
+                            <p>• <strong>Authentication:</strong> SIP REGISTER with username/password</p>
+                            <p>• <strong>Proxy Registration:</strong> Direct connection to NetSapiens SIP server</p>
+                            <p>• <strong>Media Handling:</strong> RTP streams bridged through Janus Gateway</p>
+                            <p>• <strong>Signaling:</strong> SIP INVITE/BYE messages for call control</p>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
