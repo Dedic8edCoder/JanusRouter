@@ -239,12 +239,8 @@ export default function JanusGateway() {
 
   const handleRegisterSipTrunk = (trunkId: string) => {
     console.log('Register button clicked for trunk:', trunkId);
-    if (window.confirm("Are you sure you want to manually register this SIP trunk with Janus Gateway?")) {
-      console.log('User confirmed registration, calling API...');
-      registerSipTrunkMutation.mutate(trunkId);
-    } else {
-      console.log('User cancelled registration');
-    }
+    console.log('About to call registerSipTrunkMutation.mutate...');
+    registerSipTrunkMutation.mutate(trunkId);
   };
 
   const handleViewSipTrunk = (trunk: any) => {
