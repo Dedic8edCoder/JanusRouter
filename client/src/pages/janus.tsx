@@ -25,7 +25,10 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  X,
+  ArrowRight,
+  Plus
 } from "lucide-react";
 
 interface JanusSession {
@@ -923,26 +926,28 @@ nat: {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden">
             <div className="flex items-center justify-between p-6 border-b">
-              <h2 className="text-xl font-semibold flex items-center">
-                <Network className="h-5 w-5 mr-2" />
-                Janus Gateway Configuration: {selectedTrunk.name}
-              </h2>
+              <div>
+                <h2 className="text-xl font-semibold">Janus Gateway SIP Configuration</h2>
+                <p className="text-sm text-muted-foreground">
+                  Configuration sent to Janus Gateway for SIP trunk: {selectedTrunk.name}
+                </p>
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowTrunkModal(false)}
-                data-testid="button-close-trunk-modal"
+                data-testid="button-close-modal"
               >
-                <XCircle className="h-4 w-4" />
+                <X className="h-4 w-4" />
               </Button>
             </div>
-
-            <div className="p-6 overflow-y-auto max-h-[70vh]">
+            
+            <div className="p-6 overflow-y-auto max-h-[80vh]">
               <Tabs defaultValue="janus-config" className="space-y-6">
                 <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="janus-config">Janus Configuration</TabsTrigger>
-                  <TabsTrigger value="registration">Registration Status</TabsTrigger>
-                  <TabsTrigger value="sip-params">SIP Parameters</TabsTrigger>
+                  <TabsTrigger value="janus-config" data-testid="tab-janus-config">Janus Configuration</TabsTrigger>
+                  <TabsTrigger value="registration" data-testid="tab-registration">Registration Status</TabsTrigger>
+                  <TabsTrigger value="sip-params" data-testid="tab-sip-params">SIP Parameters</TabsTrigger>
                 </TabsList>
 
                 {/* Janus Configuration Tab */}
@@ -966,7 +971,7 @@ nat: {
                           
                           <div className="bg-gray-50 p-3 rounded border">
                             <strong className="text-gray-700">Username:</strong>
-                            <p className="text-gray-900">{selectedTrunk.aor?.split('@')[0] || 'N/A'}</p>
+                            <p className="text-gray-900">{selectedTrunk.connectionSipRegistrationUsername || 'N/A'}</p>
                           </div>
                           
                           <div className="bg-gray-50 p-3 rounded border">
@@ -975,8 +980,8 @@ nat: {
                           </div>
                           
                           <div className="bg-gray-50 p-3 rounded border">
-                            <strong className="text-gray-700">Proxy URL:</strong>
-                            <p className="text-gray-900">sip:{selectedTrunk.connectionSipRegistrationProxy || selectedTrunk.aor?.split('@')[1] || 'unknown'}:5060</p>
+                            <strong className="text-gray-700">Proxy IP:</strong>
+                            <p className="text-gray-900">{selectedTrunk.connectionSipRegistrationProxy || 'unknown'}:5060</p>
                           </div>
                           
                           <div className="bg-gray-50 p-3 rounded border">
@@ -1000,12 +1005,12 @@ nat: {
                         <div className="space-y-3 text-sm font-mono">
                           <div className="bg-gray-50 p-3 rounded border">
                             <strong className="text-gray-700">Session Timeout:</strong>
-                            <p className="text-gray-900">{janusInfo?.session_timeout || 60}s</p>
+                            <p className="text-gray-900">60s</p>
                           </div>
                           
                           <div className="bg-gray-50 p-3 rounded border">
                             <strong className="text-gray-700">DTLS Timeout:</strong>
-                            <p className="text-gray-900">{janusInfo?.dtls_timeout || 60000}ms</p>
+                            <p className="text-gray-900">60000ms</p>
                           </div>
                           
                           <div className="bg-gray-50 p-3 rounded border">
@@ -1046,11 +1051,11 @@ nat: {
                               transaction: `register_${selectedTrunk.id}`,
                               body: {
                                 request: "register",
-                                username: selectedTrunk.aor?.split('@')[0] || 'username',
+                                username: selectedTrunk.connectionSipRegistrationUsername || 'username',
                                 display_name: selectedTrunk.name,
-                                proxy: `sip:${selectedTrunk.connectionSipRegistrationProxy || selectedTrunk.aor?.split('@')[1] || 'proxy.netsapiens.com'}:5060`,
+                                proxy: `sip:${selectedTrunk.connectionSipRegistrationProxy || 'proxy.netsapiens.com'}:5060`,
                                 secret: "***hidden***",
-                                authuser: selectedTrunk.aor?.split('@')[0] || 'username'
+                                authuser: selectedTrunk.connectionSipRegistrationUsername || 'username'
                               }
                             }, null, 2)}</pre>
                           </div>
@@ -1064,7 +1069,7 @@ nat: {
                               transaction: `call_${selectedTrunk.id}`,
                               body: {
                                 request: "call",
-                                username: selectedTrunk.aor?.split('@')[0] || 'username',
+                                username: selectedTrunk.connectionSipRegistrationUsername || 'username',
                                 uri: "sip:destination@domain.com"
                               },
                               jsep: {
@@ -1132,7 +1137,7 @@ nat: {
                         <div className="space-y-4">
                           <div>
                             <strong>Gateway Health:</strong>
-                            <p className={`font-medium ${getStatusColor(janusStatus?.health || 'Unknown')}`}>
+                            <p className="font-medium text-green-600">
                               {janusStatus?.health || 'Unknown'}
                             </p>
                           </div>
@@ -1165,6 +1170,7 @@ nat: {
                           onClick={() => handleRegisterSipTrunk(selectedTrunk.id)}
                           disabled={registerSipTrunkMutation.isPending}
                           className="flex items-center gap-2"
+                          data-testid="button-force-registration"
                         >
                           {registerSipTrunkMutation.isPending ? (
                             <RefreshCw className="h-4 w-4 animate-spin" />
@@ -1174,12 +1180,17 @@ nat: {
                           Force Re-registration
                         </Button>
                         
-                        <Button variant="outline" disabled>
-                          <Network className="h-4 w-4 mr-2" />
-                          Test Connection
-                        </Button>
-                        
-                        <Button variant="outline" disabled>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => {
+                            queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
+                            toast({
+                              title: "Status Refreshed",
+                              description: "SIP trunk status updated",
+                            });
+                          }}
+                          data-testid="button-refresh-status"
+                        >
                           <RefreshCw className="h-4 w-4 mr-2" />
                           Refresh Status
                         </Button>
@@ -1205,60 +1216,84 @@ nat: {
                           <div className="space-y-3 text-sm">
                             <div className="flex justify-between">
                               <strong>Address of Record:</strong>
-                              <span className="font-mono">{selectedTrunk.aor}</span>
+                              <span className="font-mono">{selectedTrunk.aor || 'N/A'}</span>
                             </div>
                             <div className="flex justify-between">
                               <strong>SIP Domain:</strong>
-                              <span className="font-mono">{selectedTrunk.aor?.split('@')[1] || 'N/A'}</span>
+                              <span className="font-mono">{selectedTrunk.connectionSipRegistrationRealm || 'N/A'}</span>
                             </div>
                             <div className="flex justify-between">
                               <strong>Username:</strong>
-                              <span className="font-mono">{selectedTrunk.aor?.split('@')[0] || 'N/A'}</span>
+                              <span className="font-mono">{selectedTrunk.connectionSipRegistrationUsername || 'N/A'}</span>
                             </div>
                             <div className="flex justify-between">
-                              <strong>Registration Expiry:</strong>
-                              <span>3600 seconds</span>
+                              <strong>Realm:</strong>
+                              <span className="font-mono">{selectedTrunk.connectionSipRegistrationRealm || 'N/A'}</span>
                             </div>
                             <div className="flex justify-between">
-                              <strong>Transport Protocol:</strong>
-                              <span>UDP</span>
+                              <strong>Proxy IP:</strong>
+                              <span className="font-mono">{selectedTrunk.connectionSipRegistrationProxy || 'N/A'}:5060</span>
                             </div>
                           </div>
                         </div>
                         
                         <div className="space-y-4">
-                          <h4 className="font-medium text-gray-900">Media Configuration</h4>
+                          <h4 className="font-medium text-gray-900">Call Routing Parameters</h4>
                           <div className="space-y-3 text-sm">
                             <div className="flex justify-between">
-                              <strong>RTP Port Range:</strong>
-                              <span>10000-60000</span>
+                              <strong>Match Pattern (Orig):</strong>
+                              <span className="font-mono text-xs">{selectedTrunk.connectionOrigMatchPattern || 'Not set'}</span>
                             </div>
                             <div className="flex justify-between">
-                              <strong>Supported Codecs:</strong>
-                              <span>PCMU, PCMA, G.722</span>
+                              <strong>Match Pattern (Term):</strong>
+                              <span className="font-mono text-xs">{selectedTrunk.connectionTermMatchPattern || 'Not set'}</span>
                             </div>
                             <div className="flex justify-between">
-                              <strong>DTMF Mode:</strong>
-                              <span>RFC 2833</span>
+                              <strong>Associated Domain:</strong>
+                              <span className="font-medium">{selectedTrunk.domain?.name || 'Not linked'}</span>
                             </div>
                             <div className="flex justify-between">
-                              <strong>ICE Support:</strong>
-                              <span>Enabled</span>
+                              <strong>Trunk Status:</strong>
+                              <Badge variant={selectedTrunk.status === 'active' ? 'default' : 'secondary'}>
+                                {selectedTrunk.status}
+                              </Badge>
                             </div>
-                            <div className="flex justify-between">
-                              <strong>SRTP:</strong>
-                              <span>Optional</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <Separator className="my-6" />
+                      
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-gray-900">NetSapiens Connection Details</h4>
+                        <div className="bg-gray-50 p-4 rounded border">
+                          <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                              <strong>SIP Server:</strong>
+                              <p className="font-mono">{selectedTrunk.connectionSipRegistrationProxy || '154.72.8.194'}:5060</p>
+                            </div>
+                            <div>
+                              <strong>Transport:</strong>
+                              <p>UDP (Primary), TCP (Fallback)</p>
+                            </div>
+                            <div>
+                              <strong>Registration Interval:</strong>
+                              <p>3600 seconds (1 hour)</p>
+                            </div>
+                            <div>
+                              <strong>Keep-Alive:</strong>
+                              <p>SIP OPTIONS every 120s</p>
                             </div>
                           </div>
                         </div>
                       </div>
                     </CardContent>
                   </Card>
-
+                  
                   {/* NetSapiens Integration */}
                   <Card>
                     <CardHeader>
-                      <CardTitle>NetSapiens Integration</CardTitle>
+                      <CardTitle>NetSapiens Integration Architecture</CardTitle>
                       <CardDescription>How this trunk connects to NetSapiens platform</CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -1288,6 +1323,35 @@ nat: {
                   </Card>
                 </TabsContent>
               </Tabs>
+
+              {/* Actions */}
+              <div className="flex justify-between items-center pt-4 border-t mt-6">
+                <div className="text-sm text-muted-foreground">
+                  Last updated: {new Date().toLocaleString()}
+                </div>
+                <div className="flex gap-3">
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
+                      toast({
+                        title: "Configuration Refreshed",
+                        description: "SIP trunk configuration data updated",
+                      });
+                    }}
+                    data-testid="button-refresh-config"
+                  >
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Refresh
+                  </Button>
+                  <Button
+                    onClick={() => setShowTrunkModal(false)}
+                    data-testid="button-close-config"
+                  >
+                    Close
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
