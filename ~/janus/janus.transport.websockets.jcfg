@@ -1,0 +1,15 @@
+general: {
+	json = "indented"
+	ws = true
+	ws_port = 8188
+	ws_interface = "0.0.0.0"
+	admin_ws = true
+	admin_ws_port = 7188
+	admin_ws_interface = "0.0.0.0"
+}
+
+cors: {
+	allow_origin = "*"
+	allow_headers = "authorization,content-type,cache-control"
+	allow_methods = "GET,POST,OPTIONS"
+}

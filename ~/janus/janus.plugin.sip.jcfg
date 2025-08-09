@@ -1,0 +1,9 @@
+general: {
+	local_ip = "0.0.0.0"
+	keepalive_interval = 120
+	register_ttl = 3600
+	user_agent = "TeleRoute Pro Janus Gateway"
+	rtp_port_range = "20000-40000"
+	events = true
+	behind_nat = true
+}

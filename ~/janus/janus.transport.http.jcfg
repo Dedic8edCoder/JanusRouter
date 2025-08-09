@@ -1,0 +1,17 @@
+general: {
+	json = "indented"
+	base_path = "/janus"
+	http = true
+	port = 8088
+	interface = "0.0.0.0"
+	admin_base_path = "/admin"
+	admin_http = true
+	admin_port = 7088
+	admin_interface = "0.0.0.0"
+}
+
+cors: {
+	allow_origin = "*"
+	allow_headers = "authorization,content-type,cache-control"
+	allow_methods = "GET,POST,OPTIONS"
+}
