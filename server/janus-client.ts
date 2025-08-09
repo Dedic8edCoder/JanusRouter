@@ -57,17 +57,7 @@ export class JanusClient {
 
   async getStatus(): Promise<JanusStatus> {
     if (!this.isConnected) {
-      // Fallback to mock data when Janus is not available
-      return {
-        health: "Offline (Mock Mode)",
-        activeCalls: this.sessions.size,
-        cpuUsage: Math.floor(Math.random() * 20) + 5,
-        plugins: [
-          { name: "SIP Gateway Plugin", status: "inactive" },
-          { name: "Video Room Plugin", status: "inactive" },
-          { name: "Streaming Plugin", status: "inactive" },
-        ]
-      };
+      throw new Error("Janus Gateway not connected");
     }
 
     try {
@@ -153,6 +143,9 @@ export class JanusClient {
   }
 
   getSessions(): JanusSession[] {
+    if (!this.isConnected) {
+      throw new Error("Janus Gateway not connected");
+    }
     return Array.from(this.sessions.values());
   }
 

@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { startJanusSimulator } from "./janus-simulator";
+
 
 const app = express();
 app.use(express.json());
@@ -38,29 +38,19 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Check if real Janus Gateway is available, otherwise start simulator
-  console.log('🔌 Checking for real Janus Gateway...');
+  // Check for real Janus Gateway only
+  console.log('🔌 Checking for Janus Gateway...');
   
   try {
     const response = await fetch('http://localhost:8088/janus/info');
     if (response.ok) {
       const info = await response.json();
-      if (info.name && !info.name.includes('Simulator')) {
-        console.log('✅ Real Janus Gateway detected:', info.name, info.version_string);
-      } else {
-        console.log('🔌 Starting Janus Gateway Simulator...');
-        const janusSimulator = startJanusSimulator(8088);
-        console.log('✅ Janus Gateway Simulator started on port 8088');
-      }
+      console.log('✅ Janus Gateway detected:', info.name, info.version_string || info.version);
     } else {
-      console.log('🔌 No Janus Gateway found, starting simulator...');
-      const janusSimulator = startJanusSimulator(8088);
-      console.log('✅ Janus Gateway Simulator started on port 8088');
+      console.log('⚠️ No Janus Gateway found on port 8088');
     }
   } catch (error) {
-    console.log('🔌 No Janus Gateway found, starting simulator...');
-    const janusSimulator = startJanusSimulator(8088);
-    console.log('✅ Janus Gateway Simulator started on port 8088');
+    console.log('⚠️ No Janus Gateway found - please start Janus Gateway manually');
   }
   
   const server = await registerRoutes(app);

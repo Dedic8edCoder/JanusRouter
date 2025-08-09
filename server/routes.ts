@@ -809,7 +809,12 @@ fetch(url, options)
       res.json(status);
     } catch (error) {
       console.error("Error fetching Janus status:", error);
-      res.status(500).json({ message: "Failed to fetch Janus Gateway status" });
+      res.json({
+        health: "Offline - Janus Gateway Not Running",
+        activeCalls: 0,
+        cpuUsage: 0,
+        plugins: []
+      });
     }
   });
 
@@ -838,7 +843,7 @@ fetch(url, options)
       res.json(sessions);
     } catch (error) {
       console.error("Error fetching Janus sessions:", error);
-      res.status(500).json({ message: "Failed to fetch Janus sessions" });
+      res.json([]);
     }
   });
 
