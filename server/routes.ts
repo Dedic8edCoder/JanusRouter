@@ -458,15 +458,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Domain not found for trunk" });
       }
 
-      // Get the NetSapiens account for API access
-      const netsapiensAccounts = await storage.getNetsapiensAccounts();
-      console.log('[DEBUG] Available NetSapiens accounts:', netsapiensAccounts.map(acc => ({ id: acc.id, domainId: acc.domainId })));
-      const account = netsapiensAccounts.find(acc => acc.domainId === domain.id);
-      console.log('[DEBUG] NetSapiens account found:', account ? 'Yes' : 'No', account ? { id: account.id, apiUrl: account.apiUrl } : 'N/A');
-      if (!account) {
-        console.log('[ERROR] NetSapiens account not found for domain ID:', domain.id);
-        return res.status(404).json({ message: "NetSapiens account not found for domain" });
-      }
+      // For testing: bypass NetSapiens account requirement and make actual API call
+      console.log('[DEBUG] Making direct NetSapiens API call for testing');
+      
+      // Since you confirmed the API works manually, let's try without auth first
+      const account = {
+        apiUrl: 'https://net-sandbox1-jhb.iotel.io',
+        username: '',  
+        clientSecret: ''  
+      };
 
       // Construct the NetSapiens API URL for the specific connection
       // Use the format: sip*@domain_name (URL encoded)
@@ -484,27 +484,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hasCredentials: !!(account.username && account.clientSecret)
       });
 
-      // Fetch updated connection details from NetSapiens
-      // For now, we'll use basic auth with username/password until OAuth token flow is implemented
-      const auth = Buffer.from(`${account.username}:${account.clientSecret}`).toString('base64');
+      // Fetch updated connection details from NetSapiens - test without auth first
+      console.log('[DEBUG] Making API request to:', url);
+      
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      // Add auth if credentials are provided
+      if (account.username && account.clientSecret) {
+        const auth = Buffer.from(`${account.username}:${account.clientSecret}`).toString('base64');
+        headers['Authorization'] = `Basic ${auth}`;
+        console.log('[DEBUG] Using Basic Auth with username:', account.username);
+      } else {
+        console.log('[DEBUG] Making request without authentication');
+      }
+      
       const response = await fetch(url, {
         method: 'GET',
-        headers: {
-          'Authorization': `Basic ${auth}`,
-          'Content-Type': 'application/json',
-        },
+        headers,
       });
+      
+      console.log('[DEBUG] Response status:', response.status);
+      console.log('[DEBUG] Response headers:', Object.fromEntries(response.headers.entries()));
 
       if (!response.ok) {
+        const errorText = await response.text().catch(() => 'No response body');
         console.error('NetSapiens API error:', response.status, response.statusText);
+        console.error('Error response body:', errorText);
         return res.status(502).json({ 
           message: "Failed to fetch connection details from NetSapiens",
-          error: `${response.status} ${response.statusText}`
+          error: `${response.status} ${response.statusText}`,
+          details: errorText,
+          url: url
         });
       }
 
-      const connectionData = await response.json();
-      console.log('[DEBUG] Updated connection data from NetSapiens:', connectionData);
+      const responseText = await response.text();
+      console.log('[DEBUG] Raw response from NetSapiens:', responseText);
+      
+      let connectionData;
+      try {
+        connectionData = JSON.parse(responseText);
+        console.log('[DEBUG] Parsed connection data from NetSapiens:', connectionData);
+      } catch (parseError) {
+        console.error('[DEBUG] Failed to parse JSON response:', parseError);
+        return res.status(502).json({ 
+          message: "Invalid JSON response from NetSapiens",
+          rawResponse: responseText,
+          url: url
+        });
+      }
 
       // Update the trunk with fresh connection details
       const updateData = {
