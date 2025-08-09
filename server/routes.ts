@@ -616,13 +616,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const connectionsData = await response.json();
       
-      // Transform connections data to include an ID for dropdown selection
-      const transformedConnections = connectionsData.map((connection: any, index: number) => ({
-        ...connection,
-        id: `connection_${index}`, // Generate a unique ID for each connection
-      }));
+      // Filter connections based on criteria and transform for dropdown
+      const filteredConnections = connectionsData
+        .filter((connection: any) => 
+          connection["connection-is-carrier-trunk"] === "no" && 
+          connection["connection-linked-billing-user"] === "domain"
+        )
+        .map((connection: any, index: number) => ({
+          ...connection,
+          id: `connection_${index}`, // Generate a unique ID for each connection
+        }));
 
-      res.json(transformedConnections);
+      res.json(filteredConnections);
     } catch (error) {
       console.error("Error fetching NetSapiens connections:", error);
       res.status(500).json({ message: "Failed to fetch connections" });
