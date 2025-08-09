@@ -140,8 +140,46 @@ export default function JanusGateway() {
     },
   });
 
+  const registerSipTrunkMutation = useMutation({
+    mutationFn: async (trunkId: string) => {
+      return await apiRequest(`/api/janus/sip-trunks/${trunkId}/register`, "POST");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/status"] });
+      toast({
+        title: "Success",
+        description: "SIP trunk registration initiated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to register SIP trunk with Janus Gateway",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleCreateSession = () => {
     createSessionMutation.mutate(undefined);
+  };
+
+  const handleRegisterSipTrunk = (trunkId: string) => {
+    if (window.confirm("Are you sure you want to manually register this SIP trunk with Janus Gateway?")) {
+      registerSipTrunkMutation.mutate(trunkId);
+    }
   };
 
   const handleDestroySession = (sessionId: string) => {
@@ -451,6 +489,17 @@ export default function JanusGateway() {
                             DB: {trunk.status}
                           </div>
                         </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleRegisterSipTrunk(trunk.id)}
+                          disabled={registerSipTrunkMutation.isPending}
+                          className="ml-2"
+                          data-testid={`button-register-${trunk.id}`}
+                        >
+                          <span className="material-icons text-sm mr-1">app_registration</span>
+                          Register
+                        </Button>
                       </div>
                     </div>
                   ))}

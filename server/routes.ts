@@ -838,6 +838,68 @@ fetch(url, options)
     }
   });
 
+  // Manual SIP trunk registration
+  app.post('/api/janus/sip-trunks/:id/register', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get SIP trunk details from database
+      const trunk = await storage.getSipTrunk(id);
+      if (!trunk) {
+        return res.status(404).json({ message: "SIP trunk not found" });
+      }
+
+      // Get domain information for registration
+      const domain = await storage.getDomain(trunk.domainId);
+      if (!domain) {
+        return res.status(404).json({ message: "Domain not found for SIP trunk" });
+      }
+
+      console.log(`🔄 Manual registration requested for SIP trunk: ${trunk.name}`);
+      
+      // Register SIP trunk with Janus Gateway
+      const janusResult = await janusClient.registerSipTrunk({
+        ...trunk,
+        domain: domain.name,
+        netsapiensDomainCode: domain.netsapiensDomainCode
+      });
+
+      if (!janusResult.success) {
+        console.warn(`⚠️ Manual registration failed for trunk ${trunk.name}: ${janusResult.error}`);
+        // Update trunk status to indicate registration issue
+        await storage.updateSipTrunk(trunk.id, { 
+          status: "error",
+          lastError: `Manual registration failed: ${janusResult.error}`
+        });
+        return res.status(400).json({ 
+          message: "Failed to register SIP trunk with Janus Gateway",
+          error: janusResult.error 
+        });
+      }
+
+      console.log(`✅ SIP trunk manually registered successfully: ${trunk.name}`);
+      
+      // Update trunk status to active
+      await storage.updateSipTrunk(trunk.id, { 
+        status: "active",
+        lastError: null
+      });
+
+      // Get updated trunk status
+      const updatedTrunk = await storage.getSipTrunk(trunk.id);
+      
+      res.json({
+        message: "SIP trunk registered successfully with Janus Gateway",
+        trunk: updatedTrunk,
+        janusStatus: janusClient.getSipTrunkStatus(id)
+      });
+
+    } catch (error) {
+      console.error("Error manually registering SIP trunk:", error);
+      res.status(500).json({ message: "Failed to register SIP trunk" });
+    }
+  });
+
   app.post('/api/janus/sessions', isAuthenticated, async (req, res) => {
     try {
       const { routeId } = req.body;
