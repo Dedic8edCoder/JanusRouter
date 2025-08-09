@@ -27,6 +27,18 @@ interface JanusStatus {
   }>;
 }
 
+interface SipTrunkWithJanus {
+  id: string;
+  name: string;
+  aor: string;
+  status: string;
+  janusStatus: {
+    status: string;
+    lastCheck: Date | null;
+    inJanus: boolean;
+  };
+}
+
 export default function JanusGateway() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -56,6 +68,11 @@ export default function JanusGateway() {
   const { data: sessions = [], isLoading: sessionsLoading } = useQuery<JanusSession[]>({
     queryKey: ["/api/janus/sessions"],
     refetchInterval: 3000, // Refresh every 3 seconds
+  });
+
+  const { data: sipTrunks = [], isLoading: sipTrunksLoading } = useQuery<SipTrunkWithJanus[]>({
+    queryKey: ["/api/janus/sip-trunks"],
+    refetchInterval: 5000, // Refresh every 5 seconds
   });
 
   const createSessionMutation = useMutation({
@@ -124,7 +141,7 @@ export default function JanusGateway() {
   });
 
   const handleCreateSession = () => {
-    createSessionMutation.mutate();
+    createSessionMutation.mutate(undefined);
   };
 
   const handleDestroySession = (sessionId: string) => {
@@ -351,6 +368,98 @@ export default function JanusGateway() {
                   <span className="material-icons text-4xl text-gray-400 mb-4 block">device_hub</span>
                   <p className="text-lg font-medium mb-2">No Active Sessions</p>
                   <p className="text-sm">Create a new session to start managing WebRTC connections</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* SIP Trunk Registration Status */}
+          <div className="bg-white rounded-xl shadow-sm border" data-testid="panel-sip-trunks">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h2 className="text-lg font-semibold text-gray-900">SIP Trunk Registration Status</h2>
+              <p className="text-sm text-gray-500 mt-1">Shows NetSapiens registration status through Janus Gateway</p>
+            </div>
+            
+            <div className="p-6">
+              {sipTrunksLoading ? (
+                <div className="animate-pulse space-y-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="h-16 bg-gray-200 rounded"></div>
+                  ))}
+                </div>
+              ) : sipTrunks.length > 0 ? (
+                <div className="space-y-4">
+                  {sipTrunks.map((trunk) => (
+                    <div key={trunk.id} className="border rounded-lg p-4 flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                          trunk.janusStatus.inJanus 
+                            ? trunk.janusStatus.status === 'registered' 
+                              ? 'bg-green-100'
+                              : 'bg-yellow-100'
+                            : 'bg-red-100'
+                        }`}>
+                          <span className={`material-icons ${
+                            trunk.janusStatus.inJanus 
+                              ? trunk.janusStatus.status === 'registered' 
+                                ? 'text-green-600'
+                                : 'text-yellow-600'
+                              : 'text-red-600'
+                          }`}>
+                            {trunk.janusStatus.inJanus 
+                              ? trunk.janusStatus.status === 'registered' 
+                                ? 'check_circle'
+                                : 'warning'
+                              : 'error'}
+                          </span>
+                        </div>
+                        <div>
+                          <div className="font-medium text-gray-900">{trunk.name}</div>
+                          <div className="text-sm text-gray-500">{trunk.aor}</div>
+                          <div className="text-xs text-gray-400">
+                            {trunk.janusStatus.lastCheck 
+                              ? `Last check: ${new Date(trunk.janusStatus.lastCheck).toLocaleString()}`
+                              : 'Never checked'}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <div className="text-right">
+                          <div className={`px-2 py-1 text-xs font-medium rounded-full ${
+                            trunk.janusStatus.inJanus
+                              ? trunk.janusStatus.status === 'registered'
+                                ? 'bg-green-100 text-green-800'
+                                : trunk.janusStatus.status === 'offline'
+                                  ? 'bg-yellow-100 text-yellow-800'
+                                  : 'bg-red-100 text-red-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}>
+                            {trunk.janusStatus.inJanus 
+                              ? trunk.janusStatus.status === 'registered' 
+                                ? 'Registered'
+                                : trunk.janusStatus.status === 'offline'
+                                  ? 'Gateway Offline'
+                                  : 'Failed'
+                              : 'Not in Gateway'
+                            }
+                          </div>
+                          <div className={`px-2 py-1 text-xs font-medium rounded-full mt-1 ${
+                            trunk.status === 'active' 
+                              ? 'bg-blue-100 text-blue-800' 
+                              : 'bg-gray-100 text-gray-800'
+                          }`}>
+                            DB: {trunk.status}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center text-gray-500 py-8">
+                  <span className="material-icons text-4xl text-gray-400 mb-4 block">phone_in_talk</span>
+                  <p className="text-lg font-medium mb-2">No SIP Trunks Configured</p>
+                  <p className="text-sm">Create domains to automatically generate SIP trunks</p>
                 </div>
               )}
             </div>

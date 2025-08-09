@@ -788,6 +788,56 @@ fetch(url, options)
     }
   });
 
+  // Get all SIP trunks registered with Janus Gateway
+  app.get('/api/janus/sip-trunks', isAuthenticated, async (req, res) => {
+    try {
+      const janusSipTrunks = janusClient.getAllSipTrunks();
+      
+      // Merge with database SIP trunk info
+      const dbSipTrunks = await storage.getSipTrunks();
+      const mergedTrunks = dbSipTrunks.map(trunk => {
+        const janusStatus = janusSipTrunks.find(j => j.id === trunk.id);
+        return {
+          ...trunk,
+          janusStatus: janusStatus ? {
+            status: janusStatus.status,
+            lastCheck: janusStatus.lastCheck,
+            inJanus: true
+          } : {
+            status: 'not_registered',
+            lastCheck: null,
+            inJanus: false
+          }
+        };
+      });
+
+      res.json(mergedTrunks);
+    } catch (error) {
+      console.error("Error getting Janus SIP trunks:", error);
+      res.status(500).json({ message: "Failed to get Janus SIP trunks" });
+    }
+  });
+
+  // Check specific SIP trunk registration status
+  app.get('/api/janus/sip-trunks/:id/status', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const registrationStatus = await janusClient.checkSipTrunkRegistration(id);
+      const janusStatus = janusClient.getSipTrunkStatus(id);
+      
+      res.json({
+        trunkId: id,
+        registered: registrationStatus.registered,
+        error: registrationStatus.error,
+        janusStatus: janusStatus?.status || 'unknown',
+        lastCheck: janusStatus?.lastCheck || null
+      });
+    } catch (error) {
+      console.error("Error checking SIP trunk status:", error);
+      res.status(500).json({ message: "Failed to check SIP trunk status" });
+    }
+  });
+
   app.post('/api/janus/sessions', isAuthenticated, async (req, res) => {
     try {
       const { routeId } = req.body;
