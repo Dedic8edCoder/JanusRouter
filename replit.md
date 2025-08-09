@@ -69,6 +69,13 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## January 2025 - Janus Gateway SIP Logging & Configuration Enhancement
+- ✅ **SIP Trunk Configuration Modal**: Enhanced with comprehensive three-tab interface showing actual Janus Gateway configuration
+- ✅ **Real Proxy IP Display**: Fixed configuration to show actual NetSapiens proxy IP (154.72.8.194) instead of domain name
+- ✅ **JSON Command Display**: Shows authentic Janus Gateway registration commands with real NetSapiens parameters
+- ✅ **SIP Logging Documentation**: Created comprehensive guide for monitoring Janus Gateway SIP registration logs
+- ✅ **Type Safety Enhancement**: Added proper TypeScript interfaces for NetSapiens connection fields
+
 ## January 2025 - Janus Gateway SIP Integration Research & Enhancement
 - ✅ **SIP Trunk Edit Form**: Fixed critical proxy IP address field missing from edit modal
 - ✅ **API Request Bug Fix**: Resolved parameter order issue in apiRequest calls causing form submission failures  
