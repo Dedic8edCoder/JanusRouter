@@ -27,6 +27,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const janusClient = new JanusClient('http://localhost:8088/janus', 'ws://localhost:5000/janus-ws');
   await janusClient.connect();
 
+  // Auto-register all existing SIP trunks at startup
+  console.log('🚀 Starting automatic SIP trunk registration at startup...');
+  setTimeout(async () => {
+    try {
+      const allTrunks = await storage.getSipTrunks();
+      console.log(`📊 Found ${allTrunks.length} existing SIP trunks to register at startup`);
+      
+      if (allTrunks.length === 0) {
+        console.log('ℹ️ No existing SIP trunks found - startup registration complete');
+        return;
+      }
+
+      let successCount = 0;
+      let failureCount = 0;
+
+      for (const trunk of allTrunks) {
+        try {
+          console.log(`🔄 Startup registration for trunk: ${trunk.name}`);
+          
+          // Get domain information for this trunk
+          const domain = await storage.getDomain(trunk.domainId);
+          if (!domain) {
+            console.log(`⚠️ No domain found for trunk ${trunk.name} - skipping`);
+            continue;
+          }
+
+          // Prepare trunk data with domain info for Janus registration
+          const trunkData = {
+            ...trunk,
+            domain: domain.name,
+            netsapiensDomainCode: domain.netsapiensDomainCode
+          };
+
+          const result = await janusClient.registerSipTrunk(trunkData);
+          
+          if (result.success) {
+            successCount++;
+            await storage.updateSipTrunk(trunk.id, {
+              status: 'active',
+              lastError: null
+            });
+            console.log(`✅ Startup registration successful: ${trunk.name}`);
+          } else {
+            failureCount++;
+            await storage.updateSipTrunk(trunk.id, {
+              status: 'error', 
+              lastError: result.error || 'Startup registration failed'
+            });
+            console.log(`❌ Startup registration failed: ${trunk.name} - ${result.error}`);
+          }
+
+        } catch (error: any) {
+          failureCount++;
+          console.error(`❌ Startup registration error for ${trunk.name}:`, error.message);
+          
+          await storage.updateSipTrunk(trunk.id, {
+            status: 'error',
+            lastError: `Startup error: ${error.message}`
+          });
+        }
+      }
+
+      console.log(`🎯 Startup SIP registration complete: ${successCount} successful, ${failureCount} failed`);
+      
+    } catch (error: any) {
+      console.error('❌ Error during startup SIP trunk registration:', error.message);
+    }
+  }, 2000); // Wait 2 seconds for system to be fully ready
+
   // Auth middleware
   await setupAuth(app);
 

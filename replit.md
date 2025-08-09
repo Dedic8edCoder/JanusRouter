@@ -69,6 +69,13 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## August 2025 - Automatic SIP Trunk Registration at Startup
+- ✅ **Startup Auto-Registration**: Implemented automatic SIP trunk registration when application starts
+- ✅ **Architecture Fix**: SIP trunks now automatically attempt registration 2 seconds after startup
+- ✅ **Complete Registration Flow**: Manual registration + Auto-registration for new trunks + Startup registration for existing trunks
+- ✅ **Status Tracking**: Failed startups update trunk status with error details for troubleshooting
+- ✅ **Production Ready**: System now behaves like enterprise telephony infrastructure with automatic connectivity
+
 ## August 2025 - Janus Gateway Cleanup & Production Readiness
 - ✅ **Simulator Removal**: Successfully removed Janus Gateway Simulator completely from codebase
 - ✅ **Production Janus Gateway**: Installed real Janus Gateway 1.2.2 using Nix package manager
