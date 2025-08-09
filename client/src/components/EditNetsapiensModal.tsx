@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -50,12 +51,24 @@ export function EditNetsapiensModal({ isOpen, onClose, entity }: EditNetsapiensM
   const form = useForm<EditNetsapiensEntityForm>({
     resolver: zodResolver(editNetsapiensEntitySchema),
     defaultValues: {
-      name: entity?.name || "",
-      email: entity?.email || "",
-      phoneNumber: entity?.phoneNumber || "",
-      status: entity?.status || "active",
+      name: "",
+      email: "",
+      phoneNumber: "",
+      status: "active",
     },
   });
+
+  // Update form values when entity changes
+  React.useEffect(() => {
+    if (entity && isOpen) {
+      form.reset({
+        name: entity.name || "",
+        email: entity.email || "",
+        phoneNumber: entity.phoneNumber || "",
+        status: entity.status || "active",
+      });
+    }
+  }, [entity, isOpen, form]);
 
   const updateEntityMutation = useMutation({
     mutationFn: async (data: EditNetsapiensEntityForm) => {
@@ -116,6 +129,22 @@ export function EditNetsapiensModal({ isOpen, onClose, entity }: EditNetsapiensM
         
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Read-only fields */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-medium text-gray-700">Entity Type</label>
+                <div className="mt-1 px-3 py-2 bg-gray-50 border rounded-md text-sm text-gray-600">
+                  {entity?.entityType?.replace('_', ' ') || 'N/A'}
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700">Entity ID</label>
+                <div className="mt-1 px-3 py-2 bg-gray-50 border rounded-md text-sm text-gray-600">
+                  {entity?.entityId || 'N/A'}
+                </div>
+              </div>
+            </div>
+
             <FormField
               control={form.control}
               name="name"
