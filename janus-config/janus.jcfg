@@ -1,70 +1,67 @@
 general: {
-	# Interface to bind to (0.0.0.0 for all)
-	interface = "0.0.0.0"
-	# Debug level (7 for maximum verbosity)
-	debug_level = 7
-	# Server name
-	server_name = "TeleRoute Pro Gateway"
-	# Session timeout in seconds
-	session_timeout = 60
-	# Log level
-	log_level = 7
+        # Interface to bind to (0.0.0.0 for all)
+        interface = "0.0.0.0"
+        # Debug level (7 for maximum verbosity)
+        debug_level = 7
+        # Server name
+        server_name = "TeleRoute Pro Gateway"
+        # Session timeout in seconds
+        session_timeout = 60
+        # Log level
+        log_level = 7
 }
 
 # Certificate and key files (required for HTTPS/WSS)
 certificates: {
-	cert_pem = "/tmp/janus.crt"
-	cert_key = "/tmp/janus.key"
+        cert_pem = "/tmp/janus.crt"
+        cert_key = "/tmp/janus.key"
 }
 
 # Media options
 media: {
-	# Port range for RTP/RTCP
-	rtp_port_range = "20000-40000"
+        # Port range for RTP/RTCP
+        rtp_port_range = "20000-40000"
 }
 
 # NAT options
 nat: {
-	# Enable for NAT traversal
-	stun_server = "stun.l.google.com"
-	stun_port = 19302
-	# Public IP (will be auto-detected)
-	public_ip = ""
+        # No STUN configuration for local environment
+        ice_lite = true
 }
 
 # Transports
 transports: {
-	http: {
-		type = "janus.transport.http"
-		general: {
-			base_path = "/janus"
-			http = true
-			port = 8088
-			interface = "0.0.0.0"
-		}
-	}
-	websockets: {
-		type = "janus.transport.websockets" 
-		general: {
-			ws = true
-			ws_port = 8188
-			interface = "0.0.0.0"
-		}
-	}
+        http: {
+                type = "janus.transport.http"
+                general: {
+                        base_path = "/janus"
+                        http = true
+                        port = 8088
+                        interface = "0.0.0.0"
+                }
+        }
+        websockets: {
+                type = "janus.transport.websockets" 
+                general: {
+                        ws = true
+                        ws_port = 8188
+                        interface = "0.0.0.0"
+                }
+        }
 }
 
 # Plugins
 plugins: {
-	sip: {
-		type = "janus.plugin.sip"
-		general: {
-			# Local IP
-			local_ip = "0.0.0.0"
-			# SIP settings
-			keepalive_interval = 120
-			register_ttl = 3600
-			behind_nat = true
-			user_agent = "TeleRoute Pro Gateway v1.0"
-		}
-	}
+        sip: {
+                type = "janus.plugin.sip"
+                general: {
+                        # Local IP
+                        local_ip = "0.0.0.0"
+                        # SIP settings
+                        keepalive_interval = 120
+                        register_ttl = 3600
+                        behind_nat = true
+                        user_agent = "TeleRoute Pro Gateway v1.0"
+                }
+        }
 }

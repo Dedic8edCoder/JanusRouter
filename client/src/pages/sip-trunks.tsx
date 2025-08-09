@@ -9,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { CreateSipTrunkModal } from "@/components/CreateSipTrunkModal";
 import { EditSipTrunkModal } from "@/components/EditSipTrunkModal";
 import { ViewSipTrunkModal } from "@/components/ViewSipTrunkModal";
+import { BulkSyncModal } from "@/components/BulkSyncModal";
 
 export default function SipTrunks() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editTrunk, setEditTrunk] = useState<any>(null);
   const [viewTrunk, setViewTrunk] = useState<any>(null);
+  const [isBulkSyncModalOpen, setIsBulkSyncModalOpen] = useState(false);
 
   const { data: sipTrunks = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/sip-trunks"],
@@ -112,14 +114,25 @@ export default function SipTrunks() {
               <h1 className="text-2xl font-semibold text-gray-900">SIP Trunks</h1>
               <p className="text-gray-600 mt-1">Manage SIP trunk configurations for call routing</p>
             </div>
-            <Button 
-              onClick={() => setIsCreateModalOpen(true)}
-              className="bg-primary hover:bg-blue-700 text-white"
-              data-testid="button-create-sip-trunk"
-            >
-              <span className="material-icons mr-2">settings_phone</span>
-              Add SIP Trunk
-            </Button>
+            <div className="flex gap-3">
+              <Button 
+                onClick={() => setIsBulkSyncModalOpen(true)}
+                variant="outline"
+                className="border-blue-500 text-blue-600 hover:bg-blue-50"
+                data-testid="button-bulk-sync-sip-trunks"
+              >
+                <span className="material-icons mr-2">sync</span>
+                Sync with Janus
+              </Button>
+              <Button 
+                onClick={() => setIsCreateModalOpen(true)}
+                className="bg-primary hover:bg-blue-700 text-white"
+                data-testid="button-create-sip-trunk"
+              >
+                <span className="material-icons mr-2">settings_phone</span>
+                Add SIP Trunk
+              </Button>
+            </div>
           </div>
 
           {Array.isArray(sipTrunks) && sipTrunks.length > 0 ? (
@@ -234,6 +247,12 @@ export default function SipTrunks() {
         isOpen={!!viewTrunk}
         onClose={() => setViewTrunk(null)}
         trunk={viewTrunk}
+      />
+
+      <BulkSyncModal 
+        isOpen={isBulkSyncModalOpen}
+        onOpenChange={setIsBulkSyncModalOpen}
+        sipTrunksCount={sipTrunks.length}
       />
     </div>
   );

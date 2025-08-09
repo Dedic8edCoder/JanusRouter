@@ -1,0 +1,8 @@
+general: {
+	local_ip = "0.0.0.0"
+	keepalive_interval = 120
+	register_ttl = 3600
+	behind_nat = true
+	user_agent = "TeleRoute Pro Gateway v1.0"
+	rtp_port_range = "20000-40000"
+}
