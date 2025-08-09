@@ -496,7 +496,7 @@ export class DatabaseStorage implements IStorage {
   // Call Route operations
   async getCallRoutes(): Promise<(CallRoute & { 
     whatsappNumber: WhatsappNumber & { account: WhatsappAccount & { domain: Domain | null } },
-    netsapiensEntity: NetsapiensEntity & { domain: Domain | null; account?: NetsapiensAccount }
+    netsapiensEntity: NetsapiensEntity & { domain: Domain | null; account?: NetsapiensAccount | null }
   })[]> {
     const routes = await db.query.callRoutes.findMany({
       with: {
