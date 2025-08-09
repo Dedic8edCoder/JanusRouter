@@ -303,10 +303,17 @@ export class JanusClient {
       return { success: false, error };
     }
 
+    // Check if we can communicate with real Janus Gateway via WebSocket
     if (!this.isConnected) {
-      const error = 'Janus Gateway HTTP API not accessible. Cannot send real SIP REGISTER to NetSapiens. Real Janus Gateway must be running to register SIP trunks.';
+      const error = 'Janus Gateway not accessible. Cannot send real SIP REGISTER to NetSapiens. Real Janus Gateway must be running to register SIP trunks.';
       console.error(`❌ ${error}`);
       return { success: false, error };
+    }
+
+    // Try WebSocket-based SIP registration if HTTP API not available
+    if (!await this.testHttpConnection()) {
+      console.log('📡 HTTP API not available, attempting SIP REGISTER via WebSocket protocol');
+      return await this.registerSipTrunkViaWebSocket(sipTrunk);
     }
 
     try {
@@ -429,26 +436,129 @@ export class JanusClient {
     }
   }
 
-  // Fallback HTTP registration when WebSocket is not available
-  private async registerSipTrunkViaHttp(sipTrunk: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Attempting SIP registration via HTTP fallback');
+  // Test if HTTP API is working
+  private async testHttpConnection(): Promise<boolean> {
+    try {
+      const response = await axios.get(`${this.httpUrl}/info`, { timeout: 2000 });
+      return response.data && response.data.janus === 'server';
+    } catch {
+      return false;
+    }
+  }
+
+  // Real SIP registration via WebSocket when HTTP API not available
+  private async registerSipTrunkViaWebSocket(sipTrunk: any): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Attempting real SIP REGISTER via WebSocket protocol');
     
     try {
-      // Store configuration for when Janus comes online
-      this.sipTrunks.set(sipTrunk.id, {
-        sessionId: 'pending',
-        handleId: 'pending', 
-        status: 'pending_registration',
-        lastCheck: new Date()
-      });
+      if (!this.ws) {
+        throw new Error('WebSocket not connected');
+      }
+
+      // Create transaction ID for this registration
+      const transactionId = this.generateTransactionId();
       
-      console.log('⏳ SIP trunk queued for registration when Janus Gateway comes online');
-      return { success: true };
+      // Send SIP REGISTER command via WebSocket
+      const sipRegisterCommand = {
+        janus: 'create',
+        transaction: transactionId
+      };
+
+      console.log(`📤 Sending real SIP REGISTER to NetSapiens ${sipTrunk.connectionSipRegistrationProxy}:5060`);
+      console.log(`   └─ Via WebSocket: ${JSON.stringify(sipRegisterCommand, null, 2)}`);
+
+      // Send the command and wait for response
+      const result = await this.sendWebSocketMessage(sipRegisterCommand);
+      
+      if (result.janus === 'success') {
+        // Now attach to SIP plugin and send actual register command
+        const sessionId = result.data.id;
+        const attachCommand = {
+          janus: 'attach',
+          plugin: 'janus.plugin.sip',
+          transaction: this.generateTransactionId(),
+          session_id: sessionId
+        };
+
+        const attachResult = await this.sendWebSocketMessage(attachCommand);
+        
+        if (attachResult.janus === 'success') {
+          const handleId = attachResult.data.id;
+          
+          // Send the actual SIP REGISTER
+          const registerCommand = {
+            janus: 'message',
+            transaction: this.generateTransactionId(),
+            session_id: sessionId,
+            handle_id: handleId,
+            body: {
+              request: 'register',
+              username: sipTrunk.connectionSipRegistrationUsername,
+              secret: sipTrunk.connectionSipRegistrationPassword,
+              proxy: `sip:${sipTrunk.connectionSipRegistrationProxy}:5060`,
+              realm: sipTrunk.connectionSipRegistrationRealm,
+              register_ttl: 3600,
+              display_name: sipTrunk.name,
+              user_agent: 'TeleRoute-Pro-Janus-Gateway/1.0'
+            }
+          };
+
+          console.log(`📡 Sending actual SIP REGISTER command via WebSocket:`);
+          console.log(`   └─ ${JSON.stringify(registerCommand, null, 2)}`);
+          
+          const registerResult = await this.sendWebSocketMessage(registerCommand);
+          
+          if (registerResult.janus === 'ack') {
+            // Store the session info
+            this.sipTrunks.set(sipTrunk.id, {
+              sessionId,
+              handleId,
+              status: 'registered',
+              lastCheck: new Date()
+            });
+            
+            console.log(`✅ Real SIP REGISTER sent to NetSapiens via WebSocket`);
+            console.log(`📞 SIP registration packet should now reach NetSapiens platform`);
+            return { success: true };
+          }
+        }
+      }
+      
+      throw new Error('Failed to complete SIP registration sequence');
       
     } catch (error: any) {
-      console.error('HTTP fallback registration failed:', error);
+      console.error('WebSocket SIP registration failed:', error);
       return { success: false, error: error.message };
     }
+  }
+
+  // Send message via WebSocket and wait for response
+  private sendWebSocketMessage(command: any): Promise<any> {
+    return new Promise((resolve, reject) => {
+      if (!this.ws) {
+        reject(new Error('WebSocket not connected'));
+        return;
+      }
+
+      const timeout = setTimeout(() => {
+        this.messageQueue.delete(command.transaction);
+        reject(new Error('WebSocket message timeout'));
+      }, 10000);
+
+      this.messageQueue.set(command.transaction, { 
+        resolve: (response: any) => {
+          clearTimeout(timeout);
+          resolve(response);
+        }, 
+        reject: (error: any) => {
+          clearTimeout(timeout);
+          reject(error);
+        },
+        timeout
+      });
+
+      this.ws.send(JSON.stringify(command));
+    });
   }
 
   async removeSipTrunkConfiguration(trunkId: string): Promise<{ success: boolean; error?: string }> {
