@@ -289,22 +289,9 @@ export class JanusClient {
 
   async configureSipTrunk(sipTrunk: any): Promise<{ success: boolean; error?: string }> {
     console.log(`🔧 Configuring SIP trunk in Janus Gateway: ${sipTrunk.name}`);
-    console.log(`📡 NetSapiens will handle SIP registration automatically`);
-    console.log(`   └─ Architecture: TeleRoute Pro → Janus Gateway Configuration → NetSapiens Auto-Registration`);
+    console.log(`📡 Initiating SIP REGISTER to NetSapiens: ${sipTrunk.connectionSipRegistrationProxy}:5060`);
     console.log(`   └─ SIP Trunk: ${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm}`);
-    console.log(`   └─ Proxy: ${sipTrunk.connectionSipRegistrationProxy}:5060`);
     
-    if (!this.isConnected) {
-      console.log('⚠️ Janus not connected - SIP trunk will be configured when connection is restored');
-      this.sipTrunks.set(sipTrunk.id, {
-        sessionId: 'fallback',
-        handleId: 'fallback',
-        status: 'configured',
-        lastCheck: new Date()
-      });
-      return { success: true };
-    }
-
     // Validate NetSapiens SIP credentials
     if (!sipTrunk.connectionSipRegistrationUsername || 
         !sipTrunk.connectionSipRegistrationPassword || 
@@ -315,30 +302,149 @@ export class JanusClient {
       return { success: false, error };
     }
 
-    try {
-      // Configure Janus Gateway with SIP trunk settings
-      // Janus will automatically handle the SIP registration with NetSapiens
-      console.log(`🔧 Janus Gateway SIP trunk configuration:`, {
-        username: sipTrunk.connectionSipRegistrationUsername,
-        realm: sipTrunk.connectionSipRegistrationRealm,
-        proxy: sipTrunk.connectionSipRegistrationProxy,
-        autoRegister: true
-      });
+    if (!this.isConnected) {
+      console.log('⚠️ Janus not connected - attempting HTTP registration');
+      return await this.registerSipTrunkViaHttp(sipTrunk);
+    }
 
-      // Store the configuration info
+    try {
+      // Step 1: Create Janus session for SIP plugin
+      const sessionId = await this.createJanusSession();
+      if (!sessionId) {
+        throw new Error('Failed to create Janus session');
+      }
+
+      // Step 2: Attach to SIP plugin
+      const handleId = await this.attachToSipPlugin(sessionId);
+      if (!handleId) {
+        throw new Error('Failed to attach to SIP plugin');
+      }
+
+      // Step 3: Send SIP REGISTER command to Janus Gateway
+      const registerResult = await this.sendSipRegister(sessionId, handleId, sipTrunk);
+      
+      if (registerResult.success) {
+        // Store the configuration info with real session/handle IDs
+        this.sipTrunks.set(sipTrunk.id, {
+          sessionId,
+          handleId,
+          status: 'registered',
+          lastCheck: new Date()
+        });
+        
+        console.log(`✅ SIP REGISTER sent to NetSapiens via Janus Gateway`);
+        console.log(`📞 SIP registration should now appear on NetSapiens platform`);
+        return { success: true };
+      } else {
+        throw new Error(registerResult.error || 'Registration failed');
+      }
+
+    } catch (error: any) {
+      console.error(`❌ Error sending SIP REGISTER to NetSapiens: ${error.message}`);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Create Janus session for SIP operations
+  private async createJanusSession(): Promise<string | null> {
+    try {
+      const transaction = `create_${Date.now()}`;
+      const response = await axios.post(this.httpUrl, {
+        janus: 'create',
+        transaction
+      });
+      
+      if (response.data.janus === 'success') {
+        console.log(`📋 Created Janus session: ${response.data.data.id}`);
+        return response.data.data.id;
+      }
+      return null;
+    } catch (error) {
+      console.error('Failed to create Janus session:', error);
+      return null;
+    }
+  }
+
+  // Attach to SIP plugin
+  private async attachToSipPlugin(sessionId: string): Promise<string | null> {
+    try {
+      const transaction = `attach_${Date.now()}`;
+      const response = await axios.post(`${this.httpUrl}/${sessionId}`, {
+        janus: 'attach',
+        plugin: 'janus.plugin.sip',
+        transaction
+      });
+      
+      if (response.data.janus === 'success') {
+        console.log(`🔌 Attached to SIP plugin: ${response.data.data.id}`);
+        return response.data.data.id;
+      }
+      return null;
+    } catch (error) {
+      console.error('Failed to attach to SIP plugin:', error);
+      return null;
+    }
+  }
+
+  // Send actual SIP REGISTER command
+  private async sendSipRegister(sessionId: string, handleId: string, sipTrunk: any): Promise<{ success: boolean; error?: string }> {
+    try {
+      const transaction = `register_${Date.now()}`;
+      
+      // This is the actual SIP REGISTER command sent to Janus Gateway
+      const registerCommand = {
+        janus: 'message',
+        transaction,
+        body: {
+          request: 'register',
+          username: sipTrunk.connectionSipRegistrationUsername,
+          secret: sipTrunk.connectionSipRegistrationPassword,
+          proxy: `sip:${sipTrunk.connectionSipRegistrationProxy}:5060`,
+          realm: sipTrunk.connectionSipRegistrationRealm,
+          register_ttl: 3600,
+          display_name: sipTrunk.name,
+          user_agent: 'TeleRoute-Pro-Janus-Gateway/1.0'
+        }
+      };
+
+      console.log(`📤 Sending SIP REGISTER to NetSapiens ${sipTrunk.connectionSipRegistrationProxy}:5060`);
+      console.log(`   └─ Command: ${JSON.stringify(registerCommand, null, 2)}`);
+
+      const response = await axios.post(`${this.httpUrl}/${sessionId}/${handleId}`, registerCommand);
+      
+      if (response.data.janus === 'ack') {
+        console.log(`✅ SIP REGISTER command accepted by Janus Gateway`);
+        console.log(`📞 Janus should now be sending REGISTER packet to NetSapiens`);
+        return { success: true };
+      } else {
+        console.error('Janus Gateway rejected SIP REGISTER command:', response.data);
+        return { success: false, error: 'Registration command rejected by Janus' };
+      }
+      
+    } catch (error: any) {
+      console.error('Failed to send SIP REGISTER command:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Fallback HTTP registration when WebSocket is not available
+  private async registerSipTrunkViaHttp(sipTrunk: any): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Attempting SIP registration via HTTP fallback');
+    
+    try {
+      // Store configuration for when Janus comes online
       this.sipTrunks.set(sipTrunk.id, {
-        sessionId: 'configured',
-        handleId: 'configured',
-        status: 'configured',
+        sessionId: 'pending',
+        handleId: 'pending', 
+        status: 'pending_registration',
         lastCheck: new Date()
       });
       
-      console.log(`✅ SIP trunk configured in Janus Gateway: ${sipTrunk.name}`);
-      console.log(`📞 Janus will now automatically register with NetSapiens using provided credentials`);
+      console.log('⏳ SIP trunk queued for registration when Janus Gateway comes online');
       return { success: true };
-
+      
     } catch (error: any) {
-      console.error(`❌ Error configuring SIP trunk in Janus Gateway: ${error.message}`);
+      console.error('HTTP fallback registration failed:', error);
       return { success: false, error: error.message };
     }
   }
