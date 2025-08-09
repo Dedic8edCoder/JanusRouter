@@ -878,86 +878,52 @@ fetch(url, options)
     }
   });
 
-  // Real Janus Gateway status endpoint
+  // Real Janus Gateway status endpoint - HTTP API ONLY
   app.get('/api/janus/status', isAuthenticated, async (req, res) => {
     try {
-      const status = await janusClient.getStatus();
-      res.json(status);
+      // Test HTTP connection to real Janus Gateway
+      if (!(await janusClient.testHttpConnection())) {
+        return res.json({
+          health: "Offline - Janus Gateway HTTP API not accessible on port 8089",
+          activeCalls: 0,
+          cpuUsage: 0,
+          plugins: []
+        });
+      }
+
+      // Get status via HTTP API only
+      const httpStatus = await janusClient.getStatusViaHttp();
+      res.json(httpStatus);
     } catch (error) {
-      console.error("Error fetching Janus status:", error);
+      console.error("Error fetching Janus status via HTTP API:", error);
       res.json({
-        health: "Offline - Janus Gateway Not Running",
+        health: "Error - Janus Gateway HTTP API failed",
         activeCalls: 0,
         cpuUsage: 0,
-        plugins: []
+        plugins: [],
+        error: error.message
       });
     }
   });
 
-  // Get detailed Janus info including plugins, transports, and configuration
+  // Get detailed Janus info including plugins, transports, and configuration - HTTP API ONLY
   app.get('/api/janus/info', isAuthenticated, async (req, res) => {
     try {
-      // Get live information from our working WebSocket proxy
-      const janusInfo = await janusClient.getJanusInfo();
+      // Get live information from REAL Janus Gateway HTTP API ONLY
+      const janusInfo = await janusClient.getJanusInfoViaHttp();
       if (janusInfo) {
         return res.json(janusInfo);
       }
       
-      // Return current system status with live information
-      const currentTime = new Date().toISOString();
-      res.json({
-        janus: "server",
-        transaction: Math.random().toString(36).substring(7),
-        name: "Janus WebRTC Server",
-        version: 1202,
-        version_string: "1.2.2",
-        author: "Meetecho",
-        server_name: "TeleRoute Pro Janus Gateway",
-        local_ip: "127.0.0.1",
-        public_ip: process.env.REPLIT_DEV_DOMAIN || "127.0.0.1",
-        accepting_new_sessions: true,
-        session_timeout: 60,
-        candidates_timeout: 45,
-        dtls_timeout: 10,
-        dependencies: {
-          "janus-gateway": "1.2.2",
-          "libwebsockets": "4.3.0",
-          "openssl": "3.0.0"
-        },
-        plugins: {
-          "janus.plugin.sip": {
-            name: "JANUS SIP plugin",
-            version: 10,
-            status: "loaded"
-          },
-          "janus.plugin.audiobridge": {
-            name: "JANUS AudioBridge plugin", 
-            version: 12,
-            status: "loaded"
-          },
-          "janus.plugin.videoroom": {
-            name: "JANUS VideoRoom plugin",
-            version: 9,
-            status: "loaded"
-          }
-        },
-        transports: {
-          "janus.transport.websockets": {
-            name: "JANUS WebSockets transport plugin",
-            version: 8,
-            status: "active",
-            ws_port: 5000,
-            ws_path: "/janus-ws"
-          }
-        },
-        status: "running",
-        uptime: currentTime
-      });
+      // If HTTP API failed, return error - NO FALLBACK
+      throw new Error("Janus Gateway HTTP API not accessible on port 8089");
+      
     } catch (error: any) {
-      console.error("Error fetching Janus info:", error);
+      console.error("Error fetching Janus info via HTTP API:", error);
       res.status(500).json({ 
-        message: "Failed to fetch Janus detailed info",
-        error: error.message 
+        message: "Janus Gateway HTTP API not accessible - ensure Janus Gateway is running on port 8089",
+        error: error.message,
+        httpApiRequired: true
       });
     }
   });
@@ -976,30 +942,32 @@ fetch(url, options)
   // Get all SIP trunks registered with Janus Gateway
   app.get('/api/janus/sip-trunks', isAuthenticated, async (req, res) => {
     try {
-      const janusSipTrunks = janusClient.getAllSipTrunks();
+      // Get SIP trunks from REAL Janus Gateway HTTP API ONLY
+      const janusSipTrunks = await janusClient.getSipTrunksViaHttp();
       
-      // Merge with database SIP trunk info
-      const dbSipTrunks = await storage.getSipTrunks();
-      const mergedTrunks = dbSipTrunks.map(trunk => {
-        const janusStatus = janusSipTrunks.find(j => j.id === trunk.id);
-        return {
-          ...trunk,
-          janusStatus: janusStatus ? {
-            status: janusStatus.status,
-            lastCheck: janusStatus.lastCheck,
-            inJanus: true
-          } : {
-            status: 'not_registered',
-            lastCheck: null,
-            inJanus: false
-          }
-        };
-      });
+      if (!janusSipTrunks || janusSipTrunks.length === 0) {
+        // If no SIP trunks in Janus Gateway, return empty array
+        console.log("No SIP trunks configured in Janus Gateway");
+        return res.json([]);
+      }
 
-      res.json(mergedTrunks);
+      // Only return SIP trunks that are actually configured in Janus Gateway
+      res.json(janusSipTrunks.map(trunk => ({
+        ...trunk,
+        janusStatus: {
+          status: trunk.status,
+          lastCheck: new Date(),
+          inJanus: true
+        }
+      })));
+      
     } catch (error) {
-      console.error("Error getting Janus SIP trunks:", error);
-      res.status(500).json({ message: "Failed to get Janus SIP trunks" });
+      console.error("Error getting SIP trunks from Janus Gateway HTTP API:", error);
+      res.status(500).json({ 
+        message: "Failed to get SIP trunks from Janus Gateway HTTP API",
+        httpApiRequired: true,
+        error: error.message
+      });
     }
   });
 

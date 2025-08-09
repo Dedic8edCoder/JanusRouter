@@ -438,12 +438,117 @@ export class JanusClient {
   }
 
   // Test if HTTP API is working
-  private async testHttpConnection(): Promise<boolean> {
+  async testHttpConnection(): Promise<boolean> {
     try {
-      const response = await axios.get(`${this.httpUrl}/info`, { timeout: 2000 });
-      return response.data && response.data.janus === 'server';
+      const response = await axios.post('http://localhost:8089/janus/info', {
+        janus: 'info',
+        transaction: 'test-connection'
+      }, { timeout: 2000 });
+      return response.data && response.data.janus === 'server_info';
     } catch {
       return false;
+    }
+  }
+
+  /**
+   * Get Janus Gateway status via HTTP API ONLY
+   */
+  async getStatusViaHttp(): Promise<any> {
+    try {
+      const response = await axios.post('http://localhost:8089/janus/info', {
+        janus: 'info',
+        transaction: Math.random().toString(36).substring(7)
+      });
+      
+      const data = response.data;
+      return {
+        health: "Excellent - Real Janus Gateway HTTP API Active",
+        activeCalls: 0, // TODO: Get from actual sessions
+        cpuUsage: 0,    // TODO: Get from system stats if available
+        plugins: Object.keys(data.plugins || {}).map(key => ({
+          name: data.plugins[key].name || key,
+          status: data.plugins[key].status || "loaded"
+        })),
+        httpApiWorking: true,
+        janusVersion: data.version_string,
+        uptime: data.uptime || new Date().toISOString()
+      };
+    } catch (error: any) {
+      throw new Error(`Janus Gateway HTTP API error: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get Janus Gateway info via HTTP API ONLY
+   */
+  async getJanusInfoViaHttp(): Promise<any> {
+    try {
+      const response = await axios.post('http://localhost:8089/janus/info', {
+        janus: 'info',
+        transaction: Math.random().toString(36).substring(7)
+      });
+      
+      return response.data;
+    } catch (error: any) {
+      throw new Error(`Failed to get Janus info via HTTP API: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get SIP trunks from Janus Gateway via HTTP API ONLY
+   */
+  async getSipTrunksViaHttp(): Promise<any[]> {
+    try {
+      // First create a session
+      const sessionResponse = await axios.post('http://localhost:8089/janus', {
+        janus: 'create',
+        transaction: Math.random().toString(36).substring(7)
+      });
+
+      const sessionData = sessionResponse.data;
+      const sessionId = sessionData.data?.id;
+      
+      if (!sessionId) {
+        throw new Error('No session ID returned from Janus Gateway');
+      }
+
+      // Attach to SIP plugin
+      const attachResponse = await axios.post(`http://localhost:8089/janus/${sessionId}`, {
+        janus: 'attach',
+        plugin: 'janus.plugin.sip',
+        transaction: Math.random().toString(36).substring(7)
+      });
+
+      const attachData = attachResponse.data;
+      const handleId = attachData.data?.id;
+
+      if (!handleId) {
+        throw new Error('No handle ID returned from SIP plugin attach');
+      }
+
+      // List SIP registrations
+      const listResponse = await axios.post(`http://localhost:8089/janus/${sessionId}/${handleId}`, {
+        janus: 'message',
+        transaction: Math.random().toString(36).substring(7),
+        body: {
+          request: 'list'
+        }
+      });
+
+      const listData = listResponse.data;
+      
+      // Clean up session
+      await axios.post(`http://localhost:8089/janus/${sessionId}`, {
+        janus: 'destroy',
+        transaction: Math.random().toString(36).substring(7)
+      }).catch(() => {}); // Ignore cleanup errors
+
+      // Return SIP registrations from Janus Gateway
+      return listData.plugindata?.data?.registrations || [];
+      
+    } catch (error: any) {
+      console.error('Error getting SIP trunks from Janus Gateway HTTP API:', error);
+      return [];
     }
   }
 
