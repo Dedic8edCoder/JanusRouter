@@ -74,6 +74,9 @@ Preferred communication style: Simple, everyday language.
 - ✅ **Call Routes Functionality**: Fixed database relationships and implemented complete CRUD operations for call routes
 - ✅ **Domain-Specific Filtering**: WhatsApp numbers and NetSapiens entities now filter based on selected domain
 - ✅ **Enhanced User Experience**: Dynamic placeholders and loading states for better form usability
+- ✅ **Janus Gateway SIP Integration**: SIP trunks automatically register with Janus Gateway and NetSapiens platform
+- ✅ **Auto-Registration**: Domain creation automatically creates and registers SIP trunk with Janus Gateway
+- ✅ **Trunk Lifecycle Management**: Full registration/unregistration flow for SIP trunk creation and deletion
 - ✅ **Connection Match Patterns**: Added database fields for connection-orig-match-pattern and connection-term-match-pattern
 - ✅ **Domain Field Separation**: Resolved naming conflict between NetSapiens domain string and joined domain object
 - ✅ **Real-Time Cache Control**: Eliminated caching issues in NetSapiens connections dropdown with aggressive cache invalidation

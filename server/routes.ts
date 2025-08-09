@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { janusClient } from "./janus-client";
+import { janusClient } from "./janus-client";
 import {
   insertResellerSchema,
   insertDomainSchema,
@@ -133,7 +134,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         authenticationKey: `auth_${Date.now()}`, // Generate auth key
         status: "active" as const,
       };
-      await storage.createSipTrunk(sipTrunkData);
+      const trunk = await storage.createSipTrunk(sipTrunkData);
+
+      // Register the auto-created SIP trunk with Janus Gateway
+      console.log(`🔄 Auto-registering SIP trunk with Janus Gateway: ${trunk.name}`);
+      const janusResult = await janusClient.registerSipTrunk({
+        ...trunk,
+        domain: domain.name,
+        netsapiensDomainCode: domain.netsapiensDomainCode
+      });
+
+      if (!janusResult.success) {
+        console.warn(`⚠️ Auto-registration failed for trunk ${trunk.name}: ${janusResult.error}`);
+        // Update trunk status to indicate registration issue
+        await storage.updateSipTrunk(trunk.id, { 
+          status: "error",
+          lastError: `Auto-registration failed: ${janusResult.error}`
+        });
+      } else {
+        console.log(`✅ SIP trunk auto-registered successfully: ${trunk.name}`);
+      }
 
       res.status(201).json(domain);
     } catch (error: any) {
@@ -403,8 +423,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/sip-trunks', isAuthenticated, async (req, res) => {
     try {
       const validatedData = insertSipTrunkSchema.parse(req.body);
+      
+      // Create SIP trunk in database first
       const trunk = await storage.createSipTrunk(validatedData);
-      res.status(201).json(trunk);
+      
+      // Get domain information for NetSapiens registration
+      const domain = await storage.getDomain(trunk.domainId);
+      if (!domain) {
+        console.error("Domain not found for SIP trunk:", trunk.domainId);
+        return res.status(404).json({ message: "Domain not found for SIP trunk" });
+      }
+
+      console.log(`🔄 Registering SIP trunk with Janus Gateway: ${trunk.name}`);
+      
+      // Register SIP trunk with Janus Gateway
+      const janusResult = await janusClient.registerSipTrunk({
+        ...trunk,
+        domain: domain.name,
+        netsapiensDomainCode: domain.netsapiensDomainCode
+      });
+
+      if (!janusResult.success) {
+        console.warn(`⚠️ Janus Gateway registration failed for trunk ${trunk.name}: ${janusResult.error}`);
+        // Update trunk status to indicate registration issue
+        await storage.updateSipTrunk(trunk.id, { 
+          status: "error",
+          lastError: `Janus registration failed: ${janusResult.error}`
+        });
+      } else {
+        console.log(`✅ SIP trunk successfully registered: ${trunk.name}`);
+        // Update trunk status to active
+        await storage.updateSipTrunk(trunk.id, { 
+          status: "active",
+          lastError: null
+        });
+      }
+
+      // Get updated trunk with status
+      const updatedTrunk = await storage.getSipTrunk(trunk.id);
+      res.status(201).json(updatedTrunk);
+      
     } catch (error: any) {
       console.error("Error creating SIP trunk:", error);
       res.status(400).json({ message: error.message || "Failed to create SIP trunk" });
@@ -426,6 +484,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/sip-trunks/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
+      
+      // Get trunk info before deletion for Janus unregistration
+      const trunk = await storage.getSipTrunk(id);
+      if (trunk) {
+        console.log(`🔄 Unregistering SIP trunk from Janus Gateway: ${trunk.name}`);
+        
+        // Unregister from Janus Gateway
+        const janusResult = await janusClient.unregisterSipTrunk(id);
+        if (!janusResult.success) {
+          console.warn(`⚠️ Janus Gateway unregistration failed for trunk ${trunk.name}: ${janusResult.error}`);
+        } else {
+          console.log(`✅ SIP trunk unregistered successfully: ${trunk.name}`);
+        }
+      }
+
+      // Delete from database
       await storage.deleteSipTrunk(id);
       res.status(204).send();
     } catch (error) {

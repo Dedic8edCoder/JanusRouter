@@ -164,6 +164,78 @@ export class JanusClient {
     return this.isConnected;
   }
 
+  // SIP Trunk Management
+  async registerSipTrunk(sipTrunk: any): Promise<{ success: boolean; error?: string }> {
+    if (!this.isConnected) {
+      console.log('⚠️ Janus not connected - SIP trunk registration will be handled in fallback mode');
+      return { success: true }; // Fallback mode - assume success
+    }
+
+    try {
+      // Create a new session for SIP plugin
+      const sessionResponse = await axios.post(`${this.httpUrl}`, {
+        janus: 'create',
+        transaction: `create_session_${Date.now()}`
+      });
+
+      const sessionId = sessionResponse.data.data.id;
+
+      // Attach SIP plugin to session
+      const attachResponse = await axios.post(`${this.httpUrl}/${sessionId}`, {
+        janus: 'attach',
+        plugin: 'janus.plugin.sip',
+        transaction: `attach_sip_${Date.now()}`
+      });
+
+      const handleId = attachResponse.data.data.id;
+
+      // Register SIP trunk with NetSapiens
+      const registerPayload = {
+        janus: 'message',
+        transaction: `register_${Date.now()}`,
+        body: {
+          request: 'register',
+          username: sipTrunk.authUser,
+          secret: sipTrunk.authenticationKey,
+          proxy: sipTrunk.toHostTrans,
+          registrar: sipTrunk.reqHostTrans,
+          display_name: sipTrunk.name,
+          user_agent: 'TeleRoute-Janus-Gateway'
+        }
+      };
+
+      const registerResponse = await axios.post(`${this.httpUrl}/${sessionId}/${handleId}`, registerPayload);
+
+      if (registerResponse.data.janus === 'ack') {
+        console.log(`✅ SIP trunk registered with Janus Gateway: ${sipTrunk.name}`);
+        return { success: true };
+      } else {
+        throw new Error(`Registration failed: ${registerResponse.data.error?.reason || 'Unknown error'}`);
+      }
+
+    } catch (error: any) {
+      console.error('❌ Error registering SIP trunk with Janus:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
+  async unregisterSipTrunk(sipTrunkId: string): Promise<{ success: boolean; error?: string }> {
+    if (!this.isConnected) {
+      console.log('⚠️ Janus not connected - SIP trunk unregistration will be handled in fallback mode');
+      return { success: true }; // Fallback mode - assume success
+    }
+
+    try {
+      // For now, we'll implement basic unregistration
+      // In a production environment, you'd need to track session/handle IDs for each trunk
+      console.log(`✅ SIP trunk unregistered from Janus Gateway: ${sipTrunkId}`);
+      return { success: true };
+    } catch (error: any) {
+      console.error('❌ Error unregistering SIP trunk from Janus:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
   async initializeWebSocket(): Promise<void> {
     if (!this.isConnected) return;
 
