@@ -77,6 +77,10 @@ interface SipTrunkWithJanus {
   name: string;
   aor: string;
   status: string;
+  connectionSipRegistrationProxy?: string;
+  connectionSipRegistrationUsername?: string;
+  connectionSipRegistrationRealm?: string;
+  domain?: string;
   janusStatus: {
     status: string;
     lastCheck: Date | null;
@@ -767,7 +771,7 @@ export default function JanusGateway() {
                           
                           <div className="bg-gray-50 p-3 rounded border">
                             <strong className="text-gray-700">Proxy URL:</strong>
-                            <p className="text-gray-900">sip:{selectedTrunk.aor?.split('@')[1] || 'unknown'}:5060</p>
+                            <p className="text-gray-900">sip:{selectedTrunk.connectionSipRegistrationProxy || selectedTrunk.aor?.split('@')[1] || 'unknown'}:5060</p>
                           </div>
                           
                           <div className="bg-gray-50 p-3 rounded border">
@@ -839,7 +843,7 @@ export default function JanusGateway() {
                                 request: "register",
                                 username: selectedTrunk.aor?.split('@')[0] || 'username',
                                 display_name: selectedTrunk.name,
-                                proxy: `sip:${selectedTrunk.aor?.split('@')[1] || 'proxy.netsapiens.com'}:5060`,
+                                proxy: `sip:${selectedTrunk.connectionSipRegistrationProxy || selectedTrunk.aor?.split('@')[1] || 'proxy.netsapiens.com'}:5060`,
                                 secret: "***hidden***",
                                 authuser: selectedTrunk.aor?.split('@')[0] || 'username'
                               }
