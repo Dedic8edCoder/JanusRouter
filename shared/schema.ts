@@ -99,6 +99,7 @@ export const netsapiensAccounts = pgTable("netsapiens_accounts", {
 // NetSapiens entities (users, auto attendants, call queues)
 export const netsapiensEntities = pgTable("netsapiens_entities", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  domainId: varchar("domain_id").references(() => domains.id),
   accountId: varchar("account_id").references(() => netsapiensAccounts.id),
   entityType: varchar("entity_type").notNull(), // user, auto_attendant, call_queue
   entityId: varchar("entity_id").notNull(), // NetSapiens entity ID
@@ -166,6 +167,7 @@ export const domainsRelations = relations(domains, ({ one, many }) => ({
   }),
   whatsappAccounts: many(whatsappAccounts),
   netsapiensAccounts: many(netsapiensAccounts),
+  netsapiensEntities: many(netsapiensEntities),
   sipTrunks: many(sipTrunks),
 }));
 
@@ -194,6 +196,10 @@ export const netsapiensAccountsRelations = relations(netsapiensAccounts, ({ one,
 }));
 
 export const netsapiensEntitiesRelations = relations(netsapiensEntities, ({ one, many }) => ({
+  domain: one(domains, {
+    fields: [netsapiensEntities.domainId],
+    references: [domains.id],
+  }),
   account: one(netsapiensAccounts, {
     fields: [netsapiensEntities.accountId],
     references: [netsapiensAccounts.id],

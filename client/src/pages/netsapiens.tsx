@@ -165,7 +165,7 @@ export default function NetSapiens() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{entity.entityId}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{entity.email || '-'}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{entity.phoneNumber || '-'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{entity.account?.domain?.name || 'Unknown'}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{entity.domain?.name || 'Unknown'}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           entity.status === 'active' ? 'bg-green-100 text-green-800' : 
