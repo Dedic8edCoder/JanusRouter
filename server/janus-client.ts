@@ -180,7 +180,24 @@ export class JanusClient {
       return { success: true }; // Fallback mode - assume success
     }
 
+    // Validate NetSapiens SIP registration credentials are present
+    if (!sipTrunk.connectionSipRegistrationUsername || 
+        !sipTrunk.connectionSipRegistrationPassword || 
+        !sipTrunk.connectionSipRegistrationRealm) {
+      const error = 'Missing NetSapiens SIP registration credentials (username, password, or realm). Cannot register trunk with Janus Gateway.';
+      console.error(`❌ ${error}`, {
+        trunkId: sipTrunk.id,
+        trunkName: sipTrunk.name,
+        hasUsername: !!sipTrunk.connectionSipRegistrationUsername,
+        hasPassword: !!sipTrunk.connectionSipRegistrationPassword,
+        hasRealm: !!sipTrunk.connectionSipRegistrationRealm
+      });
+      return { success: false, error };
+    }
+
     try {
+      console.log(`🔄 Registering SIP trunk with Janus Gateway using NetSapiens credentials: ${sipTrunk.name}`);
+      
       // Create a new session for SIP plugin
       const sessionResponse = await axios.post(`${this.httpUrl}`, {
         janus: 'create',
@@ -198,20 +215,26 @@ export class JanusClient {
 
       const handleId = attachResponse.data.data.id;
 
-      // Register SIP trunk with NetSapiens
+      // Register SIP trunk with NetSapiens using proper connection credentials
       const registerPayload = {
         janus: 'message',
         transaction: `register_${Date.now()}`,
         body: {
           request: 'register',
-          username: sipTrunk.authUser,
-          secret: sipTrunk.authenticationKey,
-          proxy: sipTrunk.toHostTrans,
-          registrar: sipTrunk.reqHostTrans,
+          username: sipTrunk.connectionSipRegistrationUsername,
+          secret: sipTrunk.connectionSipRegistrationPassword,
+          registrar: sipTrunk.connectionSipRegistrationRealm,
+          proxy: sipTrunk.connectionSipRegistrationRealm, // Use realm as proxy as well
           display_name: sipTrunk.name,
-          user_agent: 'TeleRoute-Janus-Gateway'
+          user_agent: 'TeleRoute-Pro-Janus-Gateway/1.0'
         }
       };
+
+      console.log(`📡 Sending SIP registration to Janus for ${sipTrunk.name}:`, {
+        username: sipTrunk.connectionSipRegistrationUsername,
+        realm: sipTrunk.connectionSipRegistrationRealm,
+        hasPassword: !!sipTrunk.connectionSipRegistrationPassword
+      });
 
       const registerResponse = await axios.post(`${this.httpUrl}/${sessionId}/${handleId}`, registerPayload);
 
@@ -223,7 +246,7 @@ export class JanusClient {
           status: 'registered',
           lastCheck: new Date()
         });
-        console.log(`✅ SIP trunk registered with Janus Gateway: ${sipTrunk.name}`);
+        console.log(`✅ SIP trunk registered with Janus Gateway: ${sipTrunk.name} (${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm})`);
         return { success: true };
       } else {
         throw new Error(`Registration failed: ${registerResponse.data.error?.reason || 'Unknown error'}`);

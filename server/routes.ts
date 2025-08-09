@@ -855,8 +855,14 @@ fetch(url, options)
       }
 
       console.log(`🔄 Manual registration requested for SIP trunk: ${trunk.name}`);
+      console.log(`📋 NetSapiens connection details:`, {
+        username: trunk.connectionSipRegistrationUsername,
+        realm: trunk.connectionSipRegistrationRealm,
+        hasPassword: !!trunk.connectionSipRegistrationPassword,
+        domainCode: domain.netsapiensDomainCode
+      });
       
-      // Register SIP trunk with Janus Gateway
+      // Register SIP trunk with Janus Gateway using NetSapiens connection details
       const janusResult = await janusClient.registerSipTrunk({
         ...trunk,
         domain: domain.name,
