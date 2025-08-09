@@ -1,0 +1,63 @@
+# SIP Plugin Configuration for TeleRoute Pro NetSapiens Integration
+general: {
+	# Local SIP details
+	local_ip = "0.0.0.0"
+	keepalive_interval = 120
+	register_ttl = 3600
+	user_agent = "TeleRoute Pro Janus Gateway"
+	
+	# RTP settings  
+	rtp_port_range = "20000-40000"
+	
+	# Event settings
+	events = true
+	
+	# DTMF settings
+	dtmf_aggregation = 200
+	
+	# Behind NAT settings
+	behind_nat = true
+	
+	# T.38 support
+	t38_rtcp = false
+}
+
+# NetSapiens-specific settings
+netsapiens: {
+	# Default realm for NetSapiens
+	realm = "Indian_ocean"
+	
+	# Proxy settings
+	proxy = "154.72.8.194:5060"
+	
+	# Registration settings
+	register = true
+	
+	# Authentication
+	authuser = ""
+	secret = ""
+	
+	# Contact header
+	contact_params = ""
+	
+	# SIP options
+	sip_port = 5060
+	
+	# Media settings
+	hold_music = false
+	
+	# Transfer settings
+	transfer_protocol = "auto"
+}
+
+# Security settings
+security: {
+	# Authentication timeout
+	auth_timeout = 10
+	
+	# Max registration attempts
+	max_registration_attempts = 3
+	
+	# Proxy authentication
+	proxy_auth = false
+}

@@ -1,0 +1,86 @@
+# Janus Gateway Configuration for TeleRoute Pro
+general: {
+	configs_folder = "/tmp/janus/conf"
+	plugins_folder = "/nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/plugins"
+	transports_folder = "/nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/transports"
+	events_folder = "/nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/events"
+	loggers_folder = "/nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/loggers"
+	
+	# Interface and ports
+	interface = "0.0.0.0"
+	debug_level = 4
+	debug_timestamps = true
+	debug_colors = false
+	
+	# API settings
+	api_secret = "teleroute-pro-api-secret"
+	admin_secret = "teleroute-pro-admin-secret"
+	
+	# Session settings
+	session_timeout = 60
+	
+	# Server name
+	server_name = "TeleRoute Pro Janus Gateway"
+	
+	# ICE settings
+	ice_enforce_list = "eth0"
+	ice_ignore_list = "vmnet"
+	
+	# STUN/TURN servers
+	stun_server = "stun.l.google.com"
+	stun_port = 19302
+	
+	# Recording and data paths
+	recordings_tmp_ext = "tmp"
+}
+
+# Certificate settings (disable for development)
+certificates: {
+	cert_pem = ""
+	cert_key = ""
+	cert_pwd = ""
+	dtls_ciphers = "ALL:NULL:eNULL:aNULL"
+}
+
+# Media settings
+media: {
+	ipv6 = false
+	max_nack_queue = 300
+	rtp_port_range = "20000-40000"
+	dtls_mtu = 1200
+}
+
+# NAT settings
+nat: {
+	stun_server = "stun.l.google.com"
+	stun_port = 19302
+	nice_debug = false
+	ice_lite = false
+	ice_tcp = false
+	full_trickle = true
+	ice_nomination = "regular"
+	ice_keepalive_conncheck = false
+	ice_ignore_list = "vmnet"
+	enforce_list = "eth0"
+}
+
+# Plugins to load
+plugins: {
+	disable = "libjanus_voicemail.so,libjanus_recordplay.so"
+}
+
+# Transports to load  
+transports: {
+	disable = ""
+}
+
+# Event handlers
+events: {
+	broadcast = true
+	disable = ""
+}
+
+# Loggers
+loggers: {
+	disable = ""
+}

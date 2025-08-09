@@ -1,0 +1,43 @@
+# WebSocket Transport Configuration for TeleRoute Pro
+general: {
+	json = "indented"
+	ws = true
+	ws_port = 8188
+	ws_interface = "0.0.0.0"
+	ws_ip = "0.0.0.0"
+	
+	# WebSocket settings
+	ws_logging = "err"
+	
+	# Admin WebSocket
+	admin_ws = true
+	admin_ws_port = 7188
+	admin_ws_interface = "0.0.0.0"
+	admin_ws_ip = "0.0.0.0"
+	
+	# Security (disabled for development)
+	wss = false
+	wss_port = 8989
+	wss_interface = "0.0.0.0"
+	wss_ip = "0.0.0.0"
+	
+	# Admin WebSocket Secure
+	admin_wss = false
+	admin_wss_port = 7989
+	admin_wss_interface = "0.0.0.0"
+	admin_wss_ip = "0.0.0.0"
+}
+
+# CORS settings
+cors: {
+	allow_origin = "*"
+	allow_headers = "authorization,content-type,cache-control"
+	allow_methods = "GET,POST,OPTIONS"
+}
+
+# Certificate settings (disabled for development)
+certificates: {
+	cert_pem = ""
+	cert_key = ""
+	cert_pwd = ""
+}

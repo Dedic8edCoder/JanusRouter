@@ -1,0 +1,31 @@
+# HTTP Transport Configuration for TeleRoute Pro
+general: {
+	json = "indented"
+	base_path = "/janus"
+	http = true
+	port = 8088
+	interface = "0.0.0.0"
+	secure_port = 8089
+	secure_interface = "0.0.0.0"
+	admin_base_path = "/admin"
+	admin_http = true
+	admin_port = 7088
+	admin_interface = "0.0.0.0"
+	admin_secure_port = 7889
+	admin_secure_interface = "0.0.0.0"
+}
+
+# CORS settings for web access
+cors: {
+	allow_origin = "*"
+	allow_headers = "authorization,content-type,cache-control"
+	allow_methods = "GET,POST,OPTIONS"
+}
+
+# Security settings
+security: {
+	# Disable certificates for development
+	cert_pem = ""
+	cert_key = ""
+	cert_pwd = ""
+}
