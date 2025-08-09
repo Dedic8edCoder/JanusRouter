@@ -198,9 +198,13 @@ export default function JanusGateway() {
 
   const registerSipTrunkMutation = useMutation({
     mutationFn: async (trunkId: string) => {
-      return await apiRequest(`/api/janus/sip-trunks/${trunkId}/register`, "POST");
+      console.log('Making API request to register trunk:', trunkId);
+      const response = await apiRequest(`/api/janus/sip-trunks/${trunkId}/register`, "POST");
+      console.log('API response:', response);
+      return response;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Registration successful:', data);
       queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/janus/status"] });
       toast({
@@ -209,6 +213,7 @@ export default function JanusGateway() {
       });
     },
     onError: (error) => {
+      console.error('Registration failed:', error);
       if (isUnauthorizedError(error)) {
         toast({
           title: "Unauthorized",
@@ -222,7 +227,7 @@ export default function JanusGateway() {
       }
       toast({
         title: "Error",
-        description: "Failed to register SIP trunk with Janus Gateway",
+        description: `Failed to register SIP trunk: ${error.message || 'Unknown error'}`,
         variant: "destructive",
       });
     },
@@ -233,8 +238,12 @@ export default function JanusGateway() {
   };
 
   const handleRegisterSipTrunk = (trunkId: string) => {
+    console.log('Register button clicked for trunk:', trunkId);
     if (window.confirm("Are you sure you want to manually register this SIP trunk with Janus Gateway?")) {
+      console.log('User confirmed registration, calling API...');
       registerSipTrunkMutation.mutate(trunkId);
+    } else {
+      console.log('User cancelled registration');
     }
   };
 
@@ -688,19 +697,18 @@ export default function JanusGateway() {
                             >
                               View Janus Config
                             </Button>
-                            {!trunk.janusStatus?.inJanus && (
-                              <Button 
-                                size="sm"
-                                onClick={() => handleRegisterSipTrunk(trunk.id)}
-                                disabled={registerSipTrunkMutation.isPending}
-                                data-testid={`button-register-trunk-${trunk.id}`}
-                              >
-                                {registerSipTrunkMutation.isPending ? (
-                                  <RefreshCw className="h-4 w-4 mr-1 animate-spin" />
-                                ) : null}
-                                Register
-                              </Button>
-                            )}
+                            <Button 
+                              size="sm"
+                              variant={trunk.janusStatus?.inJanus ? "secondary" : "default"}
+                              onClick={() => handleRegisterSipTrunk(trunk.id)}
+                              disabled={registerSipTrunkMutation.isPending}
+                              data-testid={`button-register-trunk-${trunk.id}`}
+                            >
+                              {registerSipTrunkMutation.isPending ? (
+                                <RefreshCw className="h-4 w-4 mr-1 animate-spin" />
+                              ) : null}
+                              {trunk.janusStatus?.inJanus ? "Re-register" : "Register"}
+                            </Button>
                           </div>
                         </div>
                       </CardContent>
