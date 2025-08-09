@@ -334,7 +334,7 @@ export class JanusClient {
       const handleId = attachResponse.data.id;
       console.log(`🔌 Attached to SIP plugin with handle: ${handleId}`);
 
-      // Step 3: Register with NetSapiens
+      // Step 3: Configure Janus SIP plugin to register with NetSapiens
       const registerRequest = {
         janus: 'message',
         session_id: sessionId,
@@ -344,16 +344,19 @@ export class JanusClient {
           request: 'register',
           username: sipTrunk.connectionSipRegistrationUsername,
           secret: sipTrunk.connectionSipRegistrationPassword,
+          proxy: `sip:${sipTrunk.connectionSipRegistrationProxy}:5060`,
           realm: sipTrunk.connectionSipRegistrationRealm,
-          proxy: `sip:${sipTrunk.connectionSipRegistrationProxy}`,
-          register_ttl: 3600
+          register_ttl: 3600,
+          display_name: sipTrunk.name
         }
       };
       
-      console.log(`📡 Sending SIP registration to NetSapiens:`, {
+      console.log(`📡 Configuring Janus to register with NetSapiens:`, {
+        direction: 'Janus Gateway → NetSapiens',
         username: sipTrunk.connectionSipRegistrationUsername,
         realm: sipTrunk.connectionSipRegistrationRealm,
-        proxy: sipTrunk.connectionSipRegistrationProxy
+        proxy: sipTrunk.connectionSipRegistrationProxy,
+        purpose: 'Janus will register as SIP client to NetSapiens server'
       });
       
       const registerResponse = await this.sendRequest(registerRequest);
@@ -367,7 +370,9 @@ export class JanusClient {
           lastCheck: new Date()
         });
         
-        console.log(`✅ SIP trunk successfully registered with NetSapiens: ${sipTrunk.name}`);
+        console.log(`✅ Janus Gateway successfully registered with NetSapiens: ${sipTrunk.name}`);
+        console.log(`   └─ Architecture: TeleRoute Pro → Janus Gateway → NetSapiens`);
+        console.log(`   └─ SIP Registration: ${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm}`);
         return { success: true };
       } else {
         const errorReason = registerResponse.error?.reason || 

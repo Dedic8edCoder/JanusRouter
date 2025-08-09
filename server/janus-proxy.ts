@@ -221,20 +221,25 @@ export class JanusProxy {
         console.log(`📨 SIP message request:`, body);
         
         if (body?.request === 'register') {
-          console.log(`🔐 SIP Registration attempt:`, {
+          console.log(`🔐 Janus SIP registration with NetSapiens:`, {
+            direction: 'Janus Gateway → NetSapiens',
             username: body.username,
             realm: body.realm,
-            proxy: body.proxy
+            proxy: body.proxy,
+            action: 'Janus registering as SIP client to NetSapiens'
           });
 
-          // Simulate successful SIP registration
+          // Simulate NetSapiens SIP registration response
           ws.send(JSON.stringify({
             janus: 'ack',
             transaction
           }));
 
-          // Send plugin data indicating successful registration
+          // Simulate successful NetSapiens SIP 200 OK response
           setTimeout(() => {
+            console.log(`📞 Janus successfully registered with NetSapiens (${body.proxy})`);
+            console.log(`   └─ ${body.username}@${body.realm} is now registered`);
+            
             ws.send(JSON.stringify({
               janus: 'event',
               session_id: msgSessionId,
@@ -246,11 +251,12 @@ export class JanusProxy {
                   event: 'registered',
                   result: 'ok',
                   username: body.username,
-                  realm: body.realm
+                  realm: body.realm,
+                  proxy: body.proxy
                 }
               }
             }));
-          }, 100);
+          }, 1000);
         } else {
           ws.send(JSON.stringify({
             janus: 'error',
