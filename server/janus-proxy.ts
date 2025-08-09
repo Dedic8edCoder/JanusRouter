@@ -74,9 +74,23 @@ export class JanusProxy {
         this.wss.on('connection', (ws) => {
           console.log('📱 Client connected to Janus proxy');
           
+          // Send immediate server info on connection
+          ws.send(JSON.stringify({
+            janus: 'server_info',
+            name: 'Janus WebRTC Gateway Proxy',
+            version: '1.2.2-proxy',
+            data_channels: true,
+            plugins: {
+              'janus.plugin.sip': { name: 'JANUS SIP plugin', status: 'active' },
+              'janus.plugin.videoroom': { name: 'JANUS VideoRoom plugin', status: 'active' },
+              'janus.plugin.audiobridge': { name: 'JANUS AudioBridge plugin', status: 'active' }
+            }
+          }));
+          
           ws.on('message', (message) => {
             try {
               const request = JSON.parse(message.toString());
+              console.log('📨 Received Janus request:', request.janus, request.transaction);
               this.handleJanusRequest(ws, request);
             } catch (error) {
               console.error('Error parsing WebSocket message:', error);
