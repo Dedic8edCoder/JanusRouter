@@ -69,6 +69,14 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## January 2025 - Janus Gateway SIP Integration Research & Enhancement
+- ✅ **SIP Trunk Edit Form**: Fixed critical proxy IP address field missing from edit modal
+- ✅ **API Request Bug Fix**: Resolved parameter order issue in apiRequest calls causing form submission failures  
+- ✅ **Enhanced Debugging**: Added comprehensive logging for SIP trunk operations and form validation
+- ✅ **Janus SIP Architecture**: Researched and documented Janus Gateway SIP plugin functionality for WebRTC-to-SIP bridging
+- ✅ **Technical Implementation**: Mapped TeleRoute Pro SIP trunk fields to Janus registration requirements
+- ✅ **Call Flow Architecture**: Documented WhatsApp → Janus → SIP → NetSapiens routing process for production deployment
+
 ## August 2025 - Call Routes Enhancement & NetSapiens Integration
 - ✅ **Cascading Dropdown UI**: Implemented hierarchical selection flow (Reseller → Domain → WhatsApp Numbers & NetSapiens Entities)
 - ✅ **Call Routes Functionality**: Fixed database relationships and implemented complete CRUD operations for call routes
