@@ -165,9 +165,18 @@ export class JanusClient {
   }
 
   // SIP Trunk Management
+  private sipTrunks: Map<string, { sessionId: string; handleId: string; status: string; lastCheck: Date }> = new Map();
+
   async registerSipTrunk(sipTrunk: any): Promise<{ success: boolean; error?: string }> {
     if (!this.isConnected) {
       console.log('⚠️ Janus not connected - SIP trunk registration will be handled in fallback mode');
+      // Store trunk info for fallback monitoring
+      this.sipTrunks.set(sipTrunk.id, {
+        sessionId: 'fallback',
+        handleId: 'fallback',
+        status: 'offline',
+        lastCheck: new Date()
+      });
       return { success: true }; // Fallback mode - assume success
     }
 
@@ -207,6 +216,13 @@ export class JanusClient {
       const registerResponse = await axios.post(`${this.httpUrl}/${sessionId}/${handleId}`, registerPayload);
 
       if (registerResponse.data.janus === 'ack') {
+        // Store trunk registration info
+        this.sipTrunks.set(sipTrunk.id, {
+          sessionId,
+          handleId,
+          status: 'registered',
+          lastCheck: new Date()
+        });
         console.log(`✅ SIP trunk registered with Janus Gateway: ${sipTrunk.name}`);
         return { success: true };
       } else {
@@ -220,19 +236,82 @@ export class JanusClient {
   }
 
   async unregisterSipTrunk(sipTrunkId: string): Promise<{ success: boolean; error?: string }> {
-    if (!this.isConnected) {
+    const trunkInfo = this.sipTrunks.get(sipTrunkId);
+    
+    if (!this.isConnected || !trunkInfo || trunkInfo.sessionId === 'fallback') {
       console.log('⚠️ Janus not connected - SIP trunk unregistration will be handled in fallback mode');
+      this.sipTrunks.delete(sipTrunkId);
       return { success: true }; // Fallback mode - assume success
     }
 
     try {
-      // For now, we'll implement basic unregistration
-      // In a production environment, you'd need to track session/handle IDs for each trunk
+      // Unregister SIP trunk
+      await axios.post(`${this.httpUrl}/${trunkInfo.sessionId}/${trunkInfo.handleId}`, {
+        janus: 'message',
+        transaction: `unregister_${Date.now()}`,
+        body: {
+          request: 'unregister'
+        }
+      });
+
+      // Destroy session
+      await axios.post(`${this.httpUrl}/${trunkInfo.sessionId}`, {
+        janus: 'destroy',
+        transaction: `destroy_${Date.now()}`
+      });
+
+      this.sipTrunks.delete(sipTrunkId);
       console.log(`✅ SIP trunk unregistered from Janus Gateway: ${sipTrunkId}`);
       return { success: true };
     } catch (error: any) {
       console.error('❌ Error unregistering SIP trunk from Janus:', error.message);
       return { success: false, error: error.message };
+    }
+  }
+
+  // Get SIP trunk status information
+  getSipTrunkStatus(sipTrunkId: string): { status: string; lastCheck: Date } | null {
+    const trunkInfo = this.sipTrunks.get(sipTrunkId);
+    return trunkInfo ? { status: trunkInfo.status, lastCheck: trunkInfo.lastCheck } : null;
+  }
+
+  // Get all SIP trunks registered with Janus
+  getAllSipTrunks(): Array<{ id: string; status: string; lastCheck: Date }> {
+    return Array.from(this.sipTrunks.entries()).map(([id, info]) => ({
+      id,
+      status: info.status,
+      lastCheck: info.lastCheck
+    }));
+  }
+
+  // Check actual registration status with NetSapiens (if connected)
+  async checkSipTrunkRegistration(sipTrunkId: string): Promise<{ registered: boolean; error?: string }> {
+    const trunkInfo = this.sipTrunks.get(sipTrunkId);
+    
+    if (!this.isConnected || !trunkInfo || trunkInfo.sessionId === 'fallback') {
+      return { registered: false, error: 'Janus Gateway offline' };
+    }
+
+    try {
+      // Query registration status from Janus SIP plugin
+      const statusResponse = await axios.post(`${this.httpUrl}/${trunkInfo.sessionId}/${trunkInfo.handleId}`, {
+        janus: 'message',
+        transaction: `status_${Date.now()}`,
+        body: {
+          request: 'registration'
+        }
+      });
+
+      const isRegistered = statusResponse.data?.plugindata?.data?.registration === 'registered';
+      
+      // Update cached status
+      trunkInfo.status = isRegistered ? 'registered' : 'failed';
+      trunkInfo.lastCheck = new Date();
+
+      return { registered: isRegistered };
+    } catch (error: any) {
+      console.error('❌ Error checking SIP trunk registration status:', error.message);
+      return { registered: false, error: error.message };
     }
   }
 
