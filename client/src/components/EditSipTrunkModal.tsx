@@ -88,7 +88,8 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
   const updateMutation = useMutation({
     mutationFn: async (data: EditSipTrunkForm) => {
       console.log('Updating SIP trunk with data:', data);
-      return await apiRequest("PUT", `/api/sip-trunks/${trunk.id}`, data);
+      const response = await apiRequest(`/api/sip-trunks/${trunk.id}`, "PUT", data);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/sip-trunks"] });
