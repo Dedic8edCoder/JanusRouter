@@ -469,15 +469,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Construct the NetSapiens API URL for the specific connection
-      const encodedDomainCode = encodeURIComponent(domain.netsapiensDomainCode.replace(/\s+/g, '_'));
-      const encodedConnectionId = encodeURIComponent(trunk.connectionSipRegistrationUsername + '@' + trunk.domain);
-      const url = `${account.apiUrl}/ns-api/v2/domains/${encodedDomainCode}/connections/${encodedConnectionId}`;
+      // Use the format: sip*@domain_name (URL encoded)
+      const domainCode = domain.netsapiensDomainCode;
+      const connectionId = `sip*@${domainCode}`;
+      const encodedConnectionId = encodeURIComponent(connectionId);
+      const url = `${account.apiUrl}/ns-api/v2/domains/${domainCode}/connections/${encodedConnectionId}`;
       
       console.log('[DEBUG] Refreshing connection details:', {
         trunkId: id,
-        domainCode: domain.netsapiensDomainCode,
-        encodedDomainCode,
-        connectionId: trunk.connectionSipRegistrationUsername + '@' + trunk.domain,
+        domainCode: domainCode,
+        connectionId: connectionId,
         encodedConnectionId,
         url,
         hasCredentials: !!(account.username && account.clientSecret)
@@ -562,10 +563,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "NetSapiens account not found for domain" });
       }
 
-      // Construct the API call details
-      const encodedDomainCode = encodeURIComponent(domain.netsapiensDomainCode.replace(/\s+/g, '_'));
-      const encodedConnectionId = encodeURIComponent(trunk.connectionSipRegistrationUsername + '@' + trunk.domain);
-      const url = `${account.apiUrl}/ns-api/v2/domains/${encodedDomainCode}/connections/${encodedConnectionId}`;
+      // Construct the API call details using the correct format
+      const domainCode = domain.netsapiensDomainCode;
+      const connectionId = `sip*@${domainCode}`;
+      const encodedConnectionId = encodeURIComponent(connectionId);
+      const url = `${account.apiUrl}/ns-api/v2/domains/${domainCode}/connections/${encodedConnectionId}`;
       const auth = Buffer.from(`${account.username}:${account.clientSecret}`).toString('base64');
 
       res.json({
@@ -579,9 +581,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         details: {
           trunkId: id,
-          domainCode: domain.netsapiensDomainCode,
-          encodedDomainCode,
-          connectionId: trunk.connectionSipRegistrationUsername + '@' + trunk.domain,
+          domainCode: domainCode,
+          connectionId: connectionId,
           encodedConnectionId,
           baseApiUrl: account.apiUrl,
           username: account.username,
