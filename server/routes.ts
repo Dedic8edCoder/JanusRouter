@@ -471,11 +471,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/sip-trunks/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
+      console.log('Updating SIP trunk:', id, 'with data:', req.body);
       const validatedData = insertSipTrunkSchema.partial().parse(req.body);
+      console.log('Validated data:', validatedData);
       const trunk = await storage.updateSipTrunk(id, validatedData);
       res.json(trunk);
     } catch (error: any) {
       console.error("Error updating SIP trunk:", error);
+      console.error("Error details:", error.message, error.stack);
       res.status(400).json({ message: error.message || "Failed to update SIP trunk" });
     }
   });

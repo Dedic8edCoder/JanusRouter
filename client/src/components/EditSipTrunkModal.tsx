@@ -87,6 +87,7 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
 
   const updateMutation = useMutation({
     mutationFn: async (data: EditSipTrunkForm) => {
+      console.log('Updating SIP trunk with data:', data);
       return await apiRequest("PUT", `/api/sip-trunks/${trunk.id}`, data);
     },
     onSuccess: () => {
@@ -99,6 +100,7 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
       onClose();
     },
     onError: (error: Error) => {
+      console.error('SIP trunk update error:', error);
       if (isUnauthorizedError(error)) {
         toast({
           title: "Unauthorized",
@@ -112,7 +114,7 @@ export function EditSipTrunkModal({ isOpen, onClose, trunk }: EditSipTrunkModalP
       }
       toast({
         title: "Error",
-        description: "Failed to update SIP trunk",
+        description: error.message || "Failed to update SIP trunk",
         variant: "destructive",
       });
     },
