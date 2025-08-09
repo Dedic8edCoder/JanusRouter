@@ -434,6 +434,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Refresh SIP trunk connection details from NetSapiens
+  app.put('/api/sip-trunks/:id/refresh', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get the current trunk details
+      const trunk = await storage.getSipTrunk(id);
+      if (!trunk) {
+        return res.status(404).json({ message: "SIP trunk not found" });
+      }
+
+      // Get the domain info to access NetSapiens details
+      const domains = await storage.getDomains();
+      const domain = domains.find(d => d.id === trunk.domainId);
+      if (!domain) {
+        return res.status(404).json({ message: "Domain not found for trunk" });
+      }
+
+      // Get the NetSapiens account for API access
+      const netsapiensAccounts = await storage.getNetsapiensAccounts();
+      const account = netsapiensAccounts.find(acc => acc.domainId === domain.id);
+      if (!account) {
+        return res.status(404).json({ message: "NetSapiens account not found for domain" });
+      }
+
+      // Construct the NetSapiens API URL for the specific connection
+      const encodedDomainCode = encodeURIComponent(domain.netsapiensDomainCode.replace(/\s+/g, '_'));
+      const encodedConnectionId = encodeURIComponent(trunk.connectionSipRegistrationUsername + '@' + trunk.domain);
+      const url = `${account.apiUrl}/ns-api/v2/domains/${encodedDomainCode}/connections/${encodedConnectionId}`;
+      
+      console.log('[DEBUG] Refreshing connection details:', {
+        trunkId: id,
+        domainCode: domain.netsapiensDomainCode,
+        encodedDomainCode,
+        connectionId: trunk.connectionSipRegistrationUsername + '@' + trunk.domain,
+        encodedConnectionId,
+        url,
+        hasCredentials: !!(account.username && account.clientSecret)
+      });
+
+      // Fetch updated connection details from NetSapiens
+      // For now, we'll use basic auth with username/password until OAuth token flow is implemented
+      const auth = Buffer.from(`${account.username}:${account.clientSecret}`).toString('base64');
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${auth}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        console.error('NetSapiens API error:', response.status, response.statusText);
+        return res.status(502).json({ 
+          message: "Failed to fetch connection details from NetSapiens",
+          error: `${response.status} ${response.statusText}`
+        });
+      }
+
+      const connectionData = await response.json();
+      console.log('[DEBUG] Updated connection data from NetSapiens:', connectionData);
+
+      // Update the trunk with fresh connection details
+      const updateData = {
+        connectionSipRegistrationPassword: connectionData["connection-sip-registration-password"],
+        connectionSipRegistrationRealm: connectionData["connection-sip-registration-realm"],
+        connectionSipRegistrationUsername: connectionData["connection-sip-registration-username"],
+        description: connectionData.description,
+        dialPlan: connectionData["dial-plan"],
+        dialPolicy: connectionData["dial-policy"],
+        connectionOrigMatchPattern: connectionData["connection-orig-match-pattern"],
+        connectionTermMatchPattern: connectionData["connection-term-match-pattern"],
+        // Update AOR if username changed
+        aor: `${connectionData["connection-sip-registration-username"]}@${trunk.domain}`,
+        authUser: connectionData["connection-sip-registration-username"],
+      };
+
+      const updatedTrunk = await storage.updateSipTrunk(id, updateData);
+      
+      res.json({
+        success: true,
+        message: "Connection details refreshed successfully",
+        trunk: updatedTrunk
+      });
+
+    } catch (error: any) {
+      console.error("Error refreshing SIP trunk connection details:", error);
+      res.status(500).json({ 
+        message: "Failed to refresh connection details",
+        error: error.message 
+      });
+    }
+  });
+
   // Call Route routes
   app.get('/api/call-routes', isAuthenticated, async (req, res) => {
     try {

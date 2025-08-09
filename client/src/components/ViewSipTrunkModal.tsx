@@ -1,3 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   Dialog,
   DialogContent,
@@ -5,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { RefreshCw } from "lucide-react";
 
 interface ViewSipTrunkModalProps {
   isOpen: boolean;
@@ -13,6 +18,8 @@ interface ViewSipTrunkModalProps {
 }
 
 export function ViewSipTrunkModal({ isOpen, onClose, trunk }: ViewSipTrunkModalProps) {
+  const { toast } = useToast();
+
   if (!trunk) return null;
 
   const formatValue = (value: any) => {
@@ -22,11 +29,57 @@ export function ViewSipTrunkModal({ isOpen, onClose, trunk }: ViewSipTrunkModalP
     return String(value);
   };
 
+  // Mutation to refresh connection details from NetSapiens
+  const refreshConnectionMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("PUT", `/api/sip-trunks/${trunk.id}/refresh`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sip-trunks"] });
+      toast({
+        title: "Success",
+        description: "Connection details refreshed from NetSapiens",
+      });
+      onClose(); // Close modal to show updated data
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to refresh connection details",
+        variant: "destructive",
+      });
+    },
+  });
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>SIP Trunk Details</DialogTitle>
+          <div className="flex items-center justify-between">
+            <DialogTitle>SIP Trunk Details</DialogTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refreshConnectionMutation.mutate()}
+              disabled={refreshConnectionMutation.isPending}
+              className="flex items-center gap-2"
+              data-testid="button-refresh-connection"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshConnectionMutation.isPending ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
         </DialogHeader>
         
         <div className="space-y-6">
