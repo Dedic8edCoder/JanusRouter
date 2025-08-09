@@ -647,6 +647,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         connectionSipRegistrationPassword: connectionData["connection-sip-registration-password"],
         connectionSipRegistrationRealm: connectionData["connection-sip-registration-realm"],
         connectionSipRegistrationUsername: connectionData["connection-sip-registration-username"],
+        connectionSipRegistrationProxy: connectionData["connection-sip-registration-proxy"], // Add proxy IP address
         description: connectionData.description,
         dialPlan: connectionData["dial-plan"],
         dialPolicy: connectionData["dial-policy"],
@@ -891,6 +892,7 @@ fetch(url, options)
       console.log(`📋 NetSapiens connection details:`, {
         username: trunk.connectionSipRegistrationUsername,
         realm: trunk.connectionSipRegistrationRealm,
+        proxy: trunk.connectionSipRegistrationProxy,
         hasPassword: !!trunk.connectionSipRegistrationPassword,
         domainCode: domain.netsapiensDomainCode
       });

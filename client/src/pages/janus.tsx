@@ -624,6 +624,13 @@ export default function JanusGateway() {
                     </div>
                     
                     <div>
+                      <label className="text-sm font-medium text-gray-500">Proxy IP Address</label>
+                      <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-2 rounded font-mono">
+                        {(selectedTrunk as any).connectionSipRegistrationProxy || 'Not configured'}
+                      </p>
+                    </div>
+                    
+                    <div>
                       <label className="text-sm font-medium text-gray-500">Registration Password</label>
                       <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-2 rounded">
                         {(selectedTrunk as any).connectionSipRegistrationPassword ? '••••••••' : 'Not configured'}

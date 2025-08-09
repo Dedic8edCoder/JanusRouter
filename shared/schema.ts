@@ -131,6 +131,7 @@ export const sipTrunks = pgTable("sip_trunks", {
   connectionSipRegistrationPassword: varchar("connection_sip_registration_password"),
   connectionSipRegistrationRealm: varchar("connection_sip_registration_realm"),
   connectionSipRegistrationUsername: varchar("connection_sip_registration_username"),
+  connectionSipRegistrationProxy: varchar("connection_sip_registration_proxy"), // Proxy IP address for SIP registration
   description: text("description"),
   dialPlan: varchar("dial_plan"),
   dialPolicy: varchar("dial_policy"),

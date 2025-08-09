@@ -183,14 +183,16 @@ export class JanusClient {
     // Validate NetSapiens SIP registration credentials are present
     if (!sipTrunk.connectionSipRegistrationUsername || 
         !sipTrunk.connectionSipRegistrationPassword || 
-        !sipTrunk.connectionSipRegistrationRealm) {
-      const error = 'Missing NetSapiens SIP registration credentials (username, password, or realm). Cannot register trunk with Janus Gateway.';
+        !sipTrunk.connectionSipRegistrationRealm ||
+        !sipTrunk.connectionSipRegistrationProxy) {
+      const error = 'Missing NetSapiens SIP registration credentials (username, password, realm, or proxy). Cannot register trunk with Janus Gateway.';
       console.error(`❌ ${error}`, {
         trunkId: sipTrunk.id,
         trunkName: sipTrunk.name,
         hasUsername: !!sipTrunk.connectionSipRegistrationUsername,
         hasPassword: !!sipTrunk.connectionSipRegistrationPassword,
-        hasRealm: !!sipTrunk.connectionSipRegistrationRealm
+        hasRealm: !!sipTrunk.connectionSipRegistrationRealm,
+        hasProxy: !!sipTrunk.connectionSipRegistrationProxy
       });
       return { success: false, error };
     }
@@ -200,6 +202,7 @@ export class JanusClient {
       console.log(`📡 NetSapiens connection details:`, {
         username: sipTrunk.connectionSipRegistrationUsername,
         realm: sipTrunk.connectionSipRegistrationRealm,
+        proxy: sipTrunk.connectionSipRegistrationProxy,
         hasPassword: !!sipTrunk.connectionSipRegistrationPassword
       });
       
@@ -220,7 +223,7 @@ export class JanusClient {
 
       const handleId = attachResponse.data.data.id;
 
-      // Register SIP trunk with NetSapiens using proper connection credentials
+      // Register SIP trunk with NetSapiens using proper connection credentials including proxy
       const registerPayload = {
         janus: 'message',
         transaction: `register_${Date.now()}`,
@@ -229,7 +232,7 @@ export class JanusClient {
           username: sipTrunk.connectionSipRegistrationUsername,
           secret: sipTrunk.connectionSipRegistrationPassword,
           registrar: sipTrunk.connectionSipRegistrationRealm,
-          proxy: sipTrunk.connectionSipRegistrationRealm, // Use realm as proxy as well
+          proxy: sipTrunk.connectionSipRegistrationProxy, // Use the dedicated proxy IP address
           display_name: sipTrunk.name,
           user_agent: 'TeleRoute-Pro-Janus-Gateway/1.0'
         }
@@ -238,6 +241,7 @@ export class JanusClient {
       console.log(`📡 Sending SIP registration to Janus for ${sipTrunk.name}:`, {
         username: sipTrunk.connectionSipRegistrationUsername,
         realm: sipTrunk.connectionSipRegistrationRealm,
+        proxy: sipTrunk.connectionSipRegistrationProxy,
         hasPassword: !!sipTrunk.connectionSipRegistrationPassword
       });
 
@@ -362,36 +366,7 @@ export class JanusClient {
     }));
   }
 
-  // Check actual registration status with NetSapiens (if connected)
-  async checkSipTrunkRegistration(sipTrunkId: string): Promise<{ registered: boolean; error?: string }> {
-    const trunkInfo = this.sipTrunks.get(sipTrunkId);
-    
-    if (!this.isConnected || !trunkInfo || trunkInfo.sessionId === 'fallback') {
-      return { registered: false, error: 'Janus Gateway offline' };
-    }
 
-    try {
-      // Query registration status from Janus SIP plugin
-      const statusResponse = await axios.post(`${this.httpUrl}/${trunkInfo.sessionId}/${trunkInfo.handleId}`, {
-        janus: 'message',
-        transaction: `status_${Date.now()}`,
-        body: {
-          request: 'registration'
-        }
-      });
-
-      const isRegistered = statusResponse.data?.plugindata?.data?.registration === 'registered';
-      
-      // Update cached status
-      trunkInfo.status = isRegistered ? 'registered' : 'failed';
-      trunkInfo.lastCheck = new Date();
-
-      return { registered: isRegistered };
-    } catch (error: any) {
-      console.error('❌ Error checking SIP trunk registration status:', error.message);
-      return { registered: false, error: error.message };
-    }
-  }
 
   async initializeWebSocket(): Promise<void> {
     if (!this.isConnected) return;
