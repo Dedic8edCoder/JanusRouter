@@ -813,6 +813,24 @@ fetch(url, options)
     }
   });
 
+  // Get detailed Janus info including plugins, transports, and configuration
+  app.get('/api/janus/info', isAuthenticated, async (req, res) => {
+    try {
+      const response = await fetch('http://localhost:8088/janus/info');
+      if (!response.ok) {
+        throw new Error(`Janus info request failed: ${response.status}`);
+      }
+      const janusInfo = await response.json();
+      res.json(janusInfo);
+    } catch (error: any) {
+      console.error("Error fetching Janus info:", error);
+      res.status(500).json({ 
+        message: "Failed to fetch Janus detailed info",
+        error: error.message 
+      });
+    }
+  });
+
   // Janus Gateway sessions management
   app.get('/api/janus/sessions', isAuthenticated, async (req, res) => {
     try {
