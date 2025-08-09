@@ -905,6 +905,50 @@ fetch(url, options)
     }
   });
 
+  // Get detailed SIP trunk configuration for Janus Gateway view
+  app.get('/api/janus/sip-trunks/:id/config', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get SIP trunk details from database
+      const trunk = await storage.getSipTrunk(id);
+      if (!trunk) {
+        return res.status(404).json({ message: "SIP trunk not found" });
+      }
+
+      // Get domain information
+      const domain = await storage.getDomain(trunk.domainId);
+      if (!domain) {
+        return res.status(404).json({ message: "Domain not found for SIP trunk" });
+      }
+
+      // Get Janus Gateway status for this trunk
+      const janusStatus = janusClient.getSipTrunkStatus(id);
+      const registrationStatus = await janusClient.checkSipTrunkRegistration(id);
+
+      // Return complete trunk configuration
+      res.json({
+        ...trunk,
+        domain: {
+          id: domain.id,
+          name: domain.name,
+          netsapiensDomainCode: domain.netsapiensDomainCode
+        },
+        janusStatus: {
+          inJanus: !!janusStatus,
+          status: janusStatus?.status || 'not_registered',
+          lastCheck: janusStatus?.lastCheck || null,
+          registered: registrationStatus.registered,
+          registrationError: registrationStatus.error
+        }
+      });
+
+    } catch (error) {
+      console.error("Error getting SIP trunk configuration:", error);
+      res.status(500).json({ message: "Failed to get SIP trunk configuration" });
+    }
+  });
+
   app.post('/api/janus/sessions', isAuthenticated, async (req, res) => {
     try {
       const { routeId } = req.body;

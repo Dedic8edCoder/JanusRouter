@@ -197,6 +197,11 @@ export class JanusClient {
 
     try {
       console.log(`🔄 Registering SIP trunk with Janus Gateway using NetSapiens credentials: ${sipTrunk.name}`);
+      console.log(`📡 NetSapiens connection details:`, {
+        username: sipTrunk.connectionSipRegistrationUsername,
+        realm: sipTrunk.connectionSipRegistrationRealm,
+        hasPassword: !!sipTrunk.connectionSipRegistrationPassword
+      });
       
       // Create a new session for SIP plugin
       const sessionResponse = await axios.post(`${this.httpUrl}`, {
@@ -247,6 +252,20 @@ export class JanusClient {
           lastCheck: new Date()
         });
         console.log(`✅ SIP trunk registered with Janus Gateway: ${sipTrunk.name} (${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm})`);
+        
+        // Wait a moment for registration to complete, then check status
+        setTimeout(async () => {
+          try {
+            const statusCheck = await this.checkSipTrunkRegistration(sipTrunk.id);
+            console.log(`🔍 Registration status check for ${sipTrunk.name}:`, {
+              registered: statusCheck.registered,
+              error: statusCheck.error
+            });
+          } catch (error) {
+            console.warn('Status check failed after registration:', error);
+          }
+        }, 2000);
+        
         return { success: true };
       } else {
         throw new Error(`Registration failed: ${registerResponse.data.error?.reason || 'Unknown error'}`);

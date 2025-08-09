@@ -44,6 +44,8 @@ export default function JanusGateway() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [selectedSession, setSelectedSession] = useState<string | null>(null);
+  const [selectedTrunk, setSelectedTrunk] = useState<SipTrunkWithJanus | null>(null);
+  const [showTrunkModal, setShowTrunkModal] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -180,6 +182,11 @@ export default function JanusGateway() {
     if (window.confirm("Are you sure you want to manually register this SIP trunk with Janus Gateway?")) {
       registerSipTrunkMutation.mutate(trunkId);
     }
+  };
+
+  const handleViewSipTrunk = (trunk: any) => {
+    setSelectedTrunk(trunk);
+    setShowTrunkModal(true);
   };
 
   const handleDestroySession = (sessionId: string) => {
@@ -500,6 +507,16 @@ export default function JanusGateway() {
                           <span className="material-icons text-sm mr-1">app_registration</span>
                           Register
                         </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleViewSipTrunk(trunk)}
+                          className="ml-2"
+                          data-testid={`button-view-${trunk.id}`}
+                        >
+                          <span className="material-icons text-sm mr-1">visibility</span>
+                          View
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -515,6 +532,178 @@ export default function JanusGateway() {
           </div>
         </div>
       </main>
+
+      {/* SIP Trunk Configuration Modal */}
+      {showTrunkModal && selectedTrunk && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div className="flex items-center justify-between p-6 border-b">
+              <h2 className="text-xl font-semibold flex items-center">
+                <span className="material-icons mr-2">settings_phone</span>
+                SIP Trunk Configuration: {selectedTrunk.name}
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowTrunkModal(false)}
+                data-testid="button-close-trunk-modal"
+              >
+                <span className="material-icons">close</span>
+              </Button>
+            </div>
+
+            <div className="p-6 overflow-y-auto max-h-[70vh]">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Basic Information */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Trunk Name</label>
+                      <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-2 rounded">{selectedTrunk.name}</p>
+                    </div>
+                    
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Address of Record (AOR)</label>
+                      <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-2 rounded font-mono">{selectedTrunk.aor}</p>
+                    </div>
+                    
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Database Status</label>
+                      <div className={`mt-1 inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${
+                        selectedTrunk.status === 'active' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {selectedTrunk.status}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Janus Gateway Status</label>
+                      <div className={`mt-1 inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${
+                        selectedTrunk.janusStatus.inJanus
+                          ? selectedTrunk.janusStatus.status === 'registered'
+                            ? 'bg-green-100 text-green-800'
+                            : selectedTrunk.janusStatus.status === 'offline'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-red-100 text-red-800'
+                          : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {selectedTrunk.janusStatus.inJanus 
+                          ? selectedTrunk.janusStatus.status === 'registered' 
+                            ? 'Registered with NetSapiens'
+                            : selectedTrunk.janusStatus.status === 'offline'
+                              ? 'Gateway Offline'
+                              : 'Registration Failed'
+                          : 'Not in Gateway'
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* NetSapiens Configuration */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">NetSapiens Configuration</h3>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Registration Username</label>
+                      <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-2 rounded font-mono">
+                        {(selectedTrunk as any).connectionSipRegistrationUsername || 'Not configured'}
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Registration Realm</label>
+                      <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-2 rounded font-mono">
+                        {(selectedTrunk as any).connectionSipRegistrationRealm || 'Not configured'}
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Registration Password</label>
+                      <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-2 rounded">
+                        {(selectedTrunk as any).connectionSipRegistrationPassword ? '••••••••' : 'Not configured'}
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Connection Match Patterns</label>
+                      <div className="mt-1 space-y-2">
+                        <div>
+                          <span className="text-xs text-gray-500">Origin:</span>
+                          <p className="text-sm text-gray-900 bg-gray-50 p-1 rounded font-mono">
+                            {(selectedTrunk as any).connectionOrigMatchPattern || 'Not set'}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-xs text-gray-500">Termination:</span>
+                          <p className="text-sm text-gray-900 bg-gray-50 p-1 rounded font-mono">
+                            {(selectedTrunk as any).connectionTermMatchPattern || 'Not set'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Janus Gateway Details */}
+                <div className="lg:col-span-2 space-y-4">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">Janus Gateway Details</h3>
+                  
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">Registration Status</label>
+                        <p className="mt-1 text-sm text-gray-900">
+                          {selectedTrunk.janusStatus.inJanus ? 'Registered' : 'Not Registered'}
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">Last Status Check</label>
+                        <p className="mt-1 text-sm text-gray-900">
+                          {selectedTrunk.janusStatus.lastCheck 
+                            ? new Date(selectedTrunk.janusStatus.lastCheck).toLocaleString()
+                            : 'Never'
+                          }
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">Gateway Mode</label>
+                        <p className="mt-1 text-sm text-gray-900">
+                          {selectedTrunk.janusStatus.status === 'offline' ? 'Fallback Mode' : 'Connected'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Registration Actions */}
+                  <div className="flex items-center space-x-4 pt-4 border-t">
+                    <Button
+                      onClick={() => handleRegisterSipTrunk(selectedTrunk.id)}
+                      disabled={registerSipTrunkMutation.isPending}
+                      className="flex items-center"
+                      data-testid="button-register-from-modal"
+                    >
+                      <span className="material-icons text-sm mr-2">app_registration</span>
+                      {registerSipTrunkMutation.isPending ? 'Registering...' : 'Register with NetSapiens'}
+                    </Button>
+                    
+                    <div className="text-sm text-gray-500">
+                      This will register the SIP trunk with NetSapiens through Janus Gateway using the configured credentials above.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
