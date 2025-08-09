@@ -566,6 +566,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NetSapiens Connections API
+  app.get('/api/netsapiens/connections/:domainId', isAuthenticated, async (req, res) => {
+    try {
+      const { domainId } = req.params;
+      
+      // Get domain details including reseller info
+      const domain = await storage.getDomain(domainId);
+      if (!domain) {
+        return res.status(404).json({ message: "Domain not found" });
+      }
+
+      const reseller = await storage.getReseller(domain.resellerId);
+      if (!reseller) {
+        return res.status(404).json({ message: "Reseller not found" });
+      }
+
+      if (!reseller.netsapiensApiUrl || !reseller.netsapiensToken) {
+        return res.status(400).json({ message: "NetSapiens API credentials not configured for this reseller" });
+      }
+
+      // Convert domain name to underscores for API call
+      const encodedDomainCode = domain.netsapiensDomainCode.replace(/\s+/g, '_');
+      const netsapiensUrl = `${reseller.netsapiensApiUrl.replace(/\/$/, '')}/ns-api/v2/domains/${encodedDomainCode}/connections`;
+      
+      console.log('[DEBUG] NetSapiens Connections API call:', {
+        resellerId: reseller.id,
+        domainId: domain.id,
+        netsapiensApiUrl: reseller.netsapiensApiUrl,
+        domainCode: domain.netsapiensDomainCode,
+        encodedDomainCode: encodedDomainCode,
+        constructedUrl: netsapiensUrl,
+        hasToken: !!reseller.netsapiensToken
+      });
+
+      const response = await fetch(netsapiensUrl, {
+        headers: {
+          'Authorization': `Bearer ${reseller.netsapiensToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        console.error(`NetSapiens API error: ${response.status} ${response.statusText}`);
+        return res.status(response.status).json({ 
+          message: `NetSapiens API error: ${response.statusText}` 
+        });
+      }
+
+      const connectionsData = await response.json();
+      
+      // Transform connections data to include an ID for dropdown selection
+      const transformedConnections = connectionsData.map((connection: any, index: number) => ({
+        ...connection,
+        id: `connection_${index}`, // Generate a unique ID for each connection
+      }));
+
+      res.json(transformedConnections);
+    } catch (error) {
+      console.error("Error fetching NetSapiens connections:", error);
+      res.status(500).json({ message: "Failed to fetch connections" });
+    }
+  });
+
   // NetSapiens Users API
   app.get('/api/netsapiens/users/:domainId', isAuthenticated, async (req, res) => {
     try {

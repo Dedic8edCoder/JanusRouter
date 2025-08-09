@@ -117,8 +117,8 @@ export const sipTrunks = pgTable("sip_trunks", {
   domainId: varchar("domain_id").references(() => domains.id).notNull(),
   name: varchar("name").notNull(),
   aor: varchar("aor").notNull(), // sip:username@domain.com
-  toHostTrans: varchar("to_host_trans").notNull(),
-  reqHostTrans: varchar("req_host_trans").notNull(),
+  toHostTrans: varchar("to_host_trans"),
+  reqHostTrans: varchar("req_host_trans"),
   authUser: varchar("auth_user"),
   authenticationKey: varchar("authentication_key"),
   maxOrig: integer("max_orig").default(0),
@@ -126,6 +126,14 @@ export const sipTrunks = pgTable("sip_trunks", {
   maxTotal: integer("max_total").default(0),
   status: varchar("status").notNull().default("active"), // active, inactive, error
   lastError: text("last_error"),
+  // NetSapiens connection fields for Janus Gateway integration
+  domain: varchar("netsapiens_domain"),
+  connectionSipRegistrationPassword: varchar("connection_sip_registration_password"),
+  connectionSipRegistrationRealm: varchar("connection_sip_registration_realm"),
+  connectionSipRegistrationUsername: varchar("connection_sip_registration_username"),
+  description: text("description"),
+  dialPlan: varchar("dial_plan"),
+  dialPolicy: varchar("dial_policy"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

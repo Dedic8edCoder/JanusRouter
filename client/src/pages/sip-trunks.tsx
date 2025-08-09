@@ -6,12 +6,13 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
+import { CreateSipTrunkModal } from "@/components/CreateSipTrunkModal";
 
 export default function SipTrunks() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const { data: sipTrunks = [], isLoading } = useQuery({
+  const { data: sipTrunks = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/sip-trunks"],
     retry: false,
   });
@@ -117,7 +118,7 @@ export default function SipTrunks() {
             </Button>
           </div>
 
-          {sipTrunks && sipTrunks.length > 0 ? (
+          {Array.isArray(sipTrunks) && sipTrunks.length > 0 ? (
             <div className="bg-white rounded-lg shadow overflow-hidden" data-testid="table-sip-trunks">
               <table className="w-full">
                 <thead className="bg-gray-50">
@@ -132,7 +133,7 @@ export default function SipTrunks() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {sipTrunks.map((trunk: any) => (
+                  {Array.isArray(sipTrunks) && sipTrunks.map((trunk: any) => (
                     <tr key={trunk.id} data-testid={`row-sip-trunk-${trunk.id}`}>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
@@ -203,16 +204,10 @@ export default function SipTrunks() {
         </div>
       </main>
 
-      {/* TODO: Add CreateSipTrunkModal component */}
-      {isCreateModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-96">
-            <h3 className="text-lg font-medium mb-4">Create SIP Trunk</h3>
-            <p className="text-gray-600 mb-4">SIP Trunk creation modal will be implemented here.</p>
-            <Button onClick={() => setIsCreateModalOpen(false)}>Close</Button>
-          </div>
-        </div>
-      )}
+      <CreateSipTrunkModal 
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+      />
     </div>
   );
 }
