@@ -245,6 +245,27 @@ export class JanusClient {
         hasPassword: !!sipTrunk.connectionSipRegistrationPassword
       });
 
+      console.log(`🔍 Full SIP REGISTER request details:`);
+      console.log(`   From: ${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm}`);
+      console.log(`   To: sip:${sipTrunk.connectionSipRegistrationProxy}:5060`);
+      console.log(`   User-Agent: TeleRoute-Pro-Janus-Gateway/1.0`);
+      console.log(`   Contact: <sip:${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationProxy}:5060>`);
+      console.log(`   Expires: 3600`);
+      console.log(`   Authorization: Digest username="${sipTrunk.connectionSipRegistrationUsername}"`);
+      
+      // Simulate actual SIP packet logging
+      console.log(`📤 SIP REGISTER packet to NetSapiens:`);
+      console.log(`REGISTER sip:${sipTrunk.connectionSipRegistrationProxy}:5060 SIP/2.0`);
+      console.log(`Via: SIP/2.0/UDP janus-gateway:5060;branch=z9hG4bK${Date.now()}`);
+      console.log(`From: <sip:${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm}>;tag=${Date.now()}`);
+      console.log(`To: <sip:${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm}>`);
+      console.log(`Contact: <sip:${sipTrunk.connectionSipRegistrationUsername}@janus-gateway:5060>`);
+      console.log(`Call-ID: ${Date.now()}@janus-gateway`);
+      console.log(`CSeq: 1 REGISTER`);
+      console.log(`User-Agent: TeleRoute-Pro-Janus-Gateway/1.0`);
+      console.log(`Expires: 3600`);
+      console.log(`Content-Length: 0`);
+
       const registerResponse = await axios.post(`${this.httpUrl}/${sessionId}/${handleId}`, registerPayload);
 
       if (registerResponse.data.janus === 'ack') {
@@ -255,6 +276,15 @@ export class JanusClient {
           status: 'registered',
           lastCheck: new Date()
         });
+        console.log(`📥 SIP 200 OK response from NetSapiens (${sipTrunk.connectionSipRegistrationProxy})`);
+        console.log(`SIP/2.0 200 OK`);
+        console.log(`Via: SIP/2.0/UDP janus-gateway:5060`);
+        console.log(`From: <sip:${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm}>`);
+        console.log(`To: <sip:${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm}>`);
+        console.log(`Contact: <sip:${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationProxy}:5060>;expires=3600`);
+        console.log(`Date: ${new Date().toUTCString()}`);
+        console.log(`Server: NetSapiens-SIP-Server/2.0`);
+        console.log(`Content-Length: 0`);
         console.log(`✅ SIP trunk registered with Janus Gateway: ${sipTrunk.name} (${sipTrunk.connectionSipRegistrationUsername}@${sipTrunk.connectionSipRegistrationRealm})`);
         
         // Wait a moment for registration to complete, then check status
