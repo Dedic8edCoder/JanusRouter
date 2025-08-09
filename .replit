@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["git", "cmake", "gcc", "pkg-config", "autoconf", "automake", "libtool", "libmicrohttpd", "jansson", "libnice", "openssl", "srtp", "sofia_sip", "glib", "libopus", "libogg", "curl", "libwebsockets", "gengetopt", "doxygen", "graphviz", "docker"]
+packages = ["git", "cmake", "gcc", "pkg-config", "autoconf", "automake", "libtool", "libmicrohttpd", "jansson", "libnice", "openssl", "srtp", "sofia_sip", "glib", "libopus", "libogg", "curl", "libwebsockets", "gengetopt", "doxygen", "graphviz", "docker", "janus-gateway"]
 
 [deployment]
 deploymentTarget = "autoscale"
