@@ -239,8 +239,14 @@ export default function JanusGateway() {
 
   const handleRegisterSipTrunk = (trunkId: string) => {
     console.log('Register button clicked for trunk:', trunkId);
+    console.log('registerSipTrunkMutation object:', registerSipTrunkMutation);
     console.log('About to call registerSipTrunkMutation.mutate...');
-    registerSipTrunkMutation.mutate(trunkId);
+    try {
+      registerSipTrunkMutation.mutate(trunkId);
+      console.log('Mutation called successfully');
+    } catch (error) {
+      console.error('Error calling mutation:', error);
+    }
   };
 
   const handleViewSipTrunk = (trunk: any) => {
