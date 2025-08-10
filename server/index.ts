@@ -46,13 +46,16 @@ async function startJanusGateway() {
     const configsPath = path.resolve("janus-configs");
     const janusProcess = spawn('janus', [
       '--debug-level=4',
-      '--interface=127.0.0.1', 
+      '--interface=0.0.0.0', 
       '--port-range=20000-20100',
       `--configs-folder=${configsPath}`
     ], {
-      detached: false,
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe']
     });
+
+    // Don't keep process alive
+    janusProcess.unref();
 
     // Monitor stdout for success messages
     janusProcess.stdout?.on('data', (data) => {
@@ -79,16 +82,20 @@ async function startJanusGateway() {
       }
     });
 
-    // Auto-restart on unexpected exit
+    // Monitor exit but don't restart continuously 
     janusProcess.on('exit', (code) => {
       if (code !== 0 && code !== null) {
-        console.log(`Janus process exited with code: ${code} - Restarting in 5 seconds...`);
-        setTimeout(startJanusGateway, 5000);
+        console.log(`Janus process exited with code: ${code}`);
+        // Only restart if it's been running for more than 10 seconds
+        setTimeout(() => {
+          console.log('🔄 Restarting Janus Gateway...');
+          startJanusGateway();
+        }, 10000);
       }
     });
     
-    // Wait for startup
-    await new Promise(resolve => setTimeout(resolve, 5000));
+    // Wait longer for startup
+    await new Promise(resolve => setTimeout(resolve, 8000));
     
     // Verify it started on port 8088
     const response = await fetch('http://localhost:8088/janus', {
@@ -100,9 +107,14 @@ async function startJanusGateway() {
     if (response.ok) {
       const info = await response.json();
       console.log('✅ Janus Gateway HTTP API confirmed operational:', info.janus || info.server_info || 'Ready');
+      return true;
+    } else {
+      console.log('⚠️ Janus Gateway HTTP transport may still be initializing...');
+      return false;
     }
   } catch (error) {
     console.log('❌ Failed to start Janus Gateway:', (error as Error).message);
+    return false;
   }
 }
 

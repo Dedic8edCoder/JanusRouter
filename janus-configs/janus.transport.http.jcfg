@@ -1,15 +1,17 @@
 general: {
-        json = "indented"
-        base_path = "/janus"
-        http = true
-        port = 8088
-        ip = "127.0.0.1"
-        https = false
+	json = "indented"
+	base_path = "/janus"
+	http = true
+	port = 8088
+	ip = "0.0.0.0"
+	https = false
+	secure_port = 8089
+	threads = 8
 }
 
 admin: {
-        admin_base_path = "/admin"
-        admin_http = false
+	admin_base_path = "/admin"
+	admin_http = false
 }
 
 cors: {
