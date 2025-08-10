@@ -986,26 +986,43 @@ fetch(url, options)
       }
       
       const configsPath = path.resolve("janus-configs");
+      console.log('Starting Janus Gateway with configs path:', configsPath);
+      console.log('Current working directory:', process.cwd());
+      
       const janusProcess = spawn('janus', [
         '--debug-level=4',
-        '--interface=0.0.0.0', 
-        '--port-range=20000-20100',
+        '--interface=0.0.0.0',
         `--configs-folder=${configsPath}`
       ], {
         detached: false,
-        stdio: ['ignore', 'pipe', 'pipe']
+        stdio: ['ignore', 'pipe', 'pipe'],
+        cwd: configsPath,  // Run from configs directory
+        env: { ...process.env }
       });
 
       let startupOutput = '';
       let isReady = false;
       
+      // Handle process errors
+      janusProcess.on('error', (error) => {
+        console.error('Janus process error:', error);
+        startupOutput += `Process error: ${error.message}\n`;
+      });
+      
+      janusProcess.on('exit', (code, signal) => {
+        console.log(`Janus process exited with code: ${code}, signal: ${signal}`);
+        startupOutput += `Process exited with code: ${code}\n`;
+      });
+
       // Capture startup output
       janusProcess.stdout?.on('data', (data) => {
         const output = data.toString();
         startupOutput += output;
         console.log('Janus stdout:', output);
         
-        if (output.includes('HTTP webserver started') || output.includes('8088')) {
+        if (output.includes('HTTP webserver started') || output.includes('JANUS REST') || 
+            output.includes('8088') || output.includes('webserver started')) {
+          console.log('Janus Gateway HTTP server detected as ready');
           isReady = true;
         }
       });
@@ -1015,16 +1032,21 @@ fetch(url, options)
         startupOutput += output;
         console.log('Janus stderr:', output);
         
-        if (output.includes('HTTP webserver started') || output.includes('8088')) {
+        if (output.includes('HTTP webserver started') || output.includes('JANUS REST') || 
+            output.includes('8088') || output.includes('webserver started')) {
+          console.log('Janus Gateway HTTP server detected as ready');
           isReady = true;
         }
       });
 
-      // Wait for startup
+      // Wait for startup with enhanced detection
       let attempts = 0;
-      while (!isReady && attempts < 30) {
+      const maxAttempts = 40; // Increase timeout
+      while (!isReady && attempts < maxAttempts && !janusProcess.killed) {
         await new Promise(resolve => setTimeout(resolve, 500));
         attempts++;
+        
+        console.log(`Startup attempt ${attempts}/${maxAttempts}, process alive: ${!janusProcess.killed}`);
         
         // Test HTTP API availability
         try {
@@ -1034,11 +1056,15 @@ fetch(url, options)
             body: JSON.stringify({ janus: 'info', transaction: 'startup-test' })
           });
           if (response.ok) {
+            console.log('HTTP API responded successfully!');
             isReady = true;
             break;
           }
         } catch (e) {
-          // Still starting up
+          // Still starting up - this is expected
+          if (attempts % 10 === 0) {
+            console.log(`Still waiting for HTTP API... (attempt ${attempts})`);
+          }
         }
       }
       
