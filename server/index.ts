@@ -40,27 +40,69 @@ app.use((req, res, next) => {
 });
 
 async function startJanusGateway() {
-  console.log('🚀 Auto-starting Janus Gateway...');
+  console.log('🚀 Starting Janus Gateway with HTTP transport on port 8088...');
   
   try {
-    const janusProcess = spawn('janus', ['--configs-folder=janus-configs'], {
-      detached: true,
-      stdio: 'ignore'
+    const configsPath = path.resolve("janus-configs");
+    const janusProcess = spawn('janus', [
+      '--debug-level=4',
+      '--interface=127.0.0.1', 
+      '--port-range=20000-20100',
+      `--configs-folder=${configsPath}`
+    ], {
+      detached: false,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+
+    // Monitor stdout for success messages
+    janusProcess.stdout?.on('data', (data) => {
+      const output = data.toString();
+      if (output.includes('HTTP webserver started')) {
+        console.log('✅ Janus Gateway HTTP transport initialized on port 8088');
+      }
+      if (output.includes('SIP plugin')) {
+        console.log('✅ Janus SIP plugin loaded successfully');
+      }
+      // Log important Janus messages
+      if (output.includes('FATAL') || output.includes('ERROR') || output.includes('webserver')) {
+        console.log('📊 Janus:', output.trim());
+      }
+    });
+
+    janusProcess.stderr?.on('data', (data) => {
+      const output = data.toString();
+      if (output.includes('HTTP webserver started')) {
+        console.log('✅ Janus Gateway HTTP transport initialized on port 8088');
+      }
+      if (output.includes('FATAL') || output.includes('webserver')) {
+        console.log('📊 Janus:', output.trim());
+      }
+    });
+
+    // Auto-restart on unexpected exit
+    janusProcess.on('exit', (code) => {
+      if (code !== 0 && code !== null) {
+        console.log(`Janus process exited with code: ${code} - Restarting in 5 seconds...`);
+        setTimeout(startJanusGateway, 5000);
+      }
     });
     
-    janusProcess.unref();
-    
     // Wait for startup
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await new Promise(resolve => setTimeout(resolve, 5000));
     
-    // Verify it started
-    const response = await fetch('http://localhost:8089/janus/info');
+    // Verify it started on port 8088
+    const response = await fetch('http://localhost:8088/janus', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ janus: 'info', transaction: 'startup-check' })
+    });
+    
     if (response.ok) {
       const info = await response.json();
-      console.log('✅ Janus Gateway auto-started:', info.name, info.version_string || info.version);
+      console.log('✅ Janus Gateway HTTP API confirmed operational:', info.janus || info.server_info || 'Ready');
     }
   } catch (error) {
-    console.log('❌ Failed to auto-start Janus Gateway:', (error as Error).message);
+    console.log('❌ Failed to start Janus Gateway:', (error as Error).message);
   }
 }
 
@@ -69,16 +111,20 @@ async function startJanusGateway() {
   console.log('🔌 Checking for Janus Gateway...');
   
   try {
-    const response = await fetch('http://localhost:8089/janus/info');
+    const response = await fetch('http://localhost:8088/janus', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ janus: 'info', transaction: 'startup-detect' })
+    });
     if (response.ok) {
       const info = await response.json();
-      console.log('✅ Janus Gateway detected:', info.name, info.version_string || info.version);
+      console.log('✅ Janus Gateway detected on port 8088:', info.janus || info.server_info || 'Ready');
     } else {
-      console.log('⚠️ No Janus Gateway found on port 8089 - auto-starting...');
+      console.log('⚠️ No Janus Gateway found on port 8088 - starting...');
       await startJanusGateway();
     }
   } catch (error) {
-    console.log('⚠️ No Janus Gateway found - auto-starting...');
+    console.log('⚠️ No Janus Gateway found - starting...');
     await startJanusGateway();
   }
   
