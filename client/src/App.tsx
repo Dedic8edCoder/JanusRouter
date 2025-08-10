@@ -13,7 +13,7 @@ import WhatsAppNumbers from "@/pages/whatsapp-numbers";
 import NetSapiens from "@/pages/netsapiens";
 import SipTrunks from "@/pages/sip-trunks";
 import Routes from "@/pages/routes";
-import JanusGateway from "@/pages/janus";
+import SipBridge from "@/pages/sip-bridge";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -33,7 +33,7 @@ function Router() {
           <Route path="/netsapiens" component={NetSapiens} />
           <Route path="/sip-trunks" component={SipTrunks} />
           <Route path="/routes" component={Routes} />
-          <Route path="/janus" component={JanusGateway} />
+          <Route path="/janus" component={SipBridge} />
         </>
       )}
       <Route component={NotFound} />
