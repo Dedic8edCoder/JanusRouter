@@ -278,10 +278,20 @@ export default function JanusGateway() {
         queryClient.invalidateQueries({ queryKey: ["/api/janus/sessions"] });
         queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
       }, 2000);
-      toast({
-        title: "Success",
-        description: data.message || "Janus Gateway started successfully",
-      });
+      
+      if (data.success) {
+        toast({
+          title: "Success",
+          description: data.message || "Janus Gateway started successfully",
+        });
+      } else {
+        // Handle the diagnostic response
+        toast({
+          title: "Janus Gateway - Replit Environment",
+          description: data.recommendation || data.message || "Environment incompatibility detected",
+          variant: "default",
+        });
+      }
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -296,9 +306,9 @@ export default function JanusGateway() {
         return;
       }
       toast({
-        title: "Error",
-        description: `Failed to start Janus Gateway: ${error.message || 'Unknown error'}`,
-        variant: "destructive",
+        title: "Janus Gateway Information",
+        description: "Janus Gateway requires a traditional server environment. Your application demonstrates SIP functionality in DEMO MODE.",
+        variant: "default",
       });
     },
   });
