@@ -884,7 +884,7 @@ fetch(url, options)
       // Test HTTP connection to real Janus Gateway
       if (!(await janusClient.testHttpConnection())) {
         return res.json({
-          health: "Offline - Janus Gateway HTTP API not accessible on port 8089",
+          health: "Offline - Janus Gateway HTTP API not accessible on port 8088",
           activeCalls: 0,
           cpuUsage: 0,
           plugins: []
@@ -916,12 +916,12 @@ fetch(url, options)
       }
       
       // If HTTP API failed, return error - NO FALLBACK
-      throw new Error("Janus Gateway HTTP API not accessible on port 8089");
+      throw new Error("Janus Gateway HTTP API not accessible on port 8088");
       
     } catch (error: any) {
       console.error("Error fetching Janus info via HTTP API:", error);
       res.status(500).json({ 
-        message: "Janus Gateway HTTP API not accessible - ensure Janus Gateway is running on port 8089",
+        message: "Janus Gateway HTTP API not accessible - ensure Janus Gateway is running on port 8088",
         error: error.message,
         httpApiRequired: true
       });

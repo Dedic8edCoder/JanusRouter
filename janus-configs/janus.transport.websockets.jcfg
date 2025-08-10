@@ -1,0 +1,14 @@
+general: {
+    ws = false
+    wss = false
+}
+
+admin: {
+    admin_ws = false
+}
+
+cors: {
+}
+
+certificates: {
+}

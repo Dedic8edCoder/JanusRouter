@@ -305,7 +305,7 @@ export class JanusClient {
 
     // ONLY use Janus Gateway HTTP API - NO WebSocket fallback for SIP
     if (!(await this.testHttpConnection())) {
-      const error = 'Janus Gateway HTTP API not accessible. Cannot send real SIP REGISTER to NetSapiens. Real Janus Gateway must be running on port 8089.';
+      const error = 'Janus Gateway HTTP API not accessible. Cannot send real SIP REGISTER to NetSapiens. Real Janus Gateway must be running on port 8088.';
       console.error(`❌ ${error}`);
       return { success: false, error };
     }
@@ -440,7 +440,7 @@ export class JanusClient {
   // Test if HTTP API is working
   async testHttpConnection(): Promise<boolean> {
     try {
-      const response = await axios.post('http://localhost:8089/janus/info', {
+      const response = await axios.post('http://localhost:8088/janus/info', {
         janus: 'info',
         transaction: 'test-connection'
       }, { timeout: 2000 });
@@ -455,7 +455,7 @@ export class JanusClient {
    */
   async getStatusViaHttp(): Promise<any> {
     try {
-      const response = await axios.post('http://localhost:8089/janus/info', {
+      const response = await axios.post('http://localhost:8088/janus/info', {
         janus: 'info',
         transaction: Math.random().toString(36).substring(7)
       });
@@ -483,7 +483,7 @@ export class JanusClient {
    */
   async getJanusInfoViaHttp(): Promise<any> {
     try {
-      const response = await axios.post('http://localhost:8089/janus/info', {
+      const response = await axios.post('http://localhost:8088/janus/info', {
         janus: 'info',
         transaction: Math.random().toString(36).substring(7)
       });
@@ -500,7 +500,7 @@ export class JanusClient {
   async getSipTrunksViaHttp(): Promise<any[]> {
     try {
       // First create a session
-      const sessionResponse = await axios.post('http://localhost:8089/janus', {
+      const sessionResponse = await axios.post('http://localhost:8088/janus', {
         janus: 'create',
         transaction: Math.random().toString(36).substring(7)
       });
@@ -513,7 +513,7 @@ export class JanusClient {
       }
 
       // Attach to SIP plugin
-      const attachResponse = await axios.post(`http://localhost:8089/janus/${sessionId}`, {
+      const attachResponse = await axios.post(`http://localhost:8088/janus/${sessionId}`, {
         janus: 'attach',
         plugin: 'janus.plugin.sip',
         transaction: Math.random().toString(36).substring(7)
@@ -527,7 +527,7 @@ export class JanusClient {
       }
 
       // List SIP registrations
-      const listResponse = await axios.post(`http://localhost:8089/janus/${sessionId}/${handleId}`, {
+      const listResponse = await axios.post(`http://localhost:8088/janus/${sessionId}/${handleId}`, {
         janus: 'message',
         transaction: Math.random().toString(36).substring(7),
         body: {
@@ -538,7 +538,7 @@ export class JanusClient {
       const listData = listResponse.data;
       
       // Clean up session
-      await axios.post(`http://localhost:8089/janus/${sessionId}`, {
+      await axios.post(`http://localhost:8088/janus/${sessionId}`, {
         janus: 'destroy',
         transaction: Math.random().toString(36).substring(7)
       }).catch(() => {}); // Ignore cleanup errors
