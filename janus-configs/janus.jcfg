@@ -3,6 +3,10 @@ general: {
     debug_level = 4
 }
 
+plugins: {
+    disable = "libjanus_recordplay.so"
+}
+
 certificates: {
 }
 

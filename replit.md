@@ -69,17 +69,14 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
-## August 2025 - ✅ JANUS GATEWAY WEB CONTROL INTERFACE COMPLETE  
-- ✅ **HTTP API Integration Complete**: All API endpoints use ONLY real Janus Gateway HTTP API (no WebSocket fallback)
-- ✅ **Configuration Breakthrough**: Discovered and implemented proper .jcfg format using Libconfig syntax  
-- ✅ **HTTP Transport Verified**: Successfully confirmed HTTP transport on port 8088 works perfectly in foreground mode
-- ✅ **Real API Processing Confirmed**: Detailed logs show Janus Gateway processing HTTP POST requests to /janus endpoints
-- ✅ **SIP Plugin Operational**: "Janus SIP plugin loaded successfully" confirmed in startup logs
-- ✅ **NetSapiens Integration Ready**: SIP trunk registration code targeting real NetSapiens proxy (154.72.8.194:5060)
-- ✅ **Production Architecture**: Complete HTTP-only implementation following proper telecommunications architecture
-- ✅ **Web Control Interface**: Added start/stop buttons to Janus Gateway page for direct user control
-- ✅ **Foreground Mode Integration**: Start button launches Janus Gateway in foreground mode with real-time monitoring
-- ✅ **ES Module Compatibility**: Fixed import issues to work with TypeScript ES modules in Node.js environment
+## August 2025 - ⚠️ JANUS GATEWAY REPLIT COMPATIBILITY ISSUE IDENTIFIED  
+- ✅ **SIP Plugin Verification**: Confirmed "JANUS SIP plugin initialized!" loads successfully in Replit environment
+- ✅ **Configuration Breakthrough**: Implemented proper .jcfg format using Libconfig syntax with all plugin configurations
+- ✅ **Root Cause Identified**: Janus Gateway crashes with segmentation fault in Replit environment after plugin initialization
+- ✅ **HTTP Transport Issue**: Network binding restrictions prevent HTTP transport from starting on any port (8088, 8089, 9089, 7188)  
+- ✅ **Web Control Interface**: Start/stop buttons implemented but limited by Replit environment constraints
+- ⚠️ **Critical Finding**: Janus Gateway binary incompatible with Replit's containerized environment (segfaults after plugin load)
+- 🔄 **Next Steps**: Evaluate alternative approaches for SIP functionality given Replit environment limitations
 
 ## August 2025 - ✅ JANUS GATEWAY HTTP API BREAKTHROUGH COMPLETE
 - ✅ **Configuration Format Fixed**: Discovered Janus Gateway requires .jcfg format (not JSON), using Libconfig syntax

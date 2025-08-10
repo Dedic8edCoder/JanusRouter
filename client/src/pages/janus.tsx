@@ -270,9 +270,14 @@ export default function JanusGateway() {
       return await apiRequest("/api/janus/start", "POST");
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/janus/status"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/janus/sessions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
+      console.log('Start Janus response:', data);
+      
+      // Wait a moment then refresh all queries
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/janus/status"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/janus/sessions"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
+      }, 2000);
       toast({
         title: "Success",
         description: data.message || "Janus Gateway started successfully",

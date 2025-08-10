@@ -1,0 +1,17 @@
+general: {
+    session_timeout = 60
+    debug_level = 4
+}
+
+plugins: {
+    disable = "libjanus_recordplay.so,libjanus_streaming.so,libjanus_textroom.so,libjanus_videocall.so,libjanus_videoroom.so,libjanus_audiobridge.so,libjanus_echotest.so,libjanus_nosip.so"
+}
+
+certificates: {
+}
+
+media: {
+}
+
+nat: {
+}
