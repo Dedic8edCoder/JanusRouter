@@ -971,6 +971,139 @@ fetch(url, options)
     }
   });
 
+  // Start Janus Gateway in foreground mode
+  app.post('/api/janus/start', isAuthenticated, async (req, res) => {
+    try {
+      const { spawn } = require('child_process');
+      const path = require('path');
+      
+      // Kill any existing Janus processes
+      const { execSync } = require('child_process');
+      try {
+        execSync('pkill -f janus', { stdio: 'ignore' });
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      } catch (e) {
+        // No existing processes to kill
+      }
+      
+      const configsPath = path.resolve("janus-configs");
+      const janusProcess = spawn('janus', [
+        '--debug-level=4',
+        '--interface=0.0.0.0', 
+        '--port-range=20000-20100',
+        `--configs-folder=${configsPath}`
+      ], {
+        detached: false,
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+
+      let startupOutput = '';
+      let isReady = false;
+      
+      // Capture startup output
+      janusProcess.stdout?.on('data', (data) => {
+        const output = data.toString();
+        startupOutput += output;
+        
+        if (output.includes('HTTP webserver started') || output.includes('8088')) {
+          isReady = true;
+        }
+      });
+
+      janusProcess.stderr?.on('data', (data) => {
+        const output = data.toString();
+        startupOutput += output;
+        
+        if (output.includes('HTTP webserver started') || output.includes('8088')) {
+          isReady = true;
+        }
+      });
+
+      // Wait for startup
+      let attempts = 0;
+      while (!isReady && attempts < 30) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        attempts++;
+        
+        // Test HTTP API availability
+        try {
+          const response = await fetch('http://localhost:8088/janus', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ janus: 'info', transaction: 'startup-test' })
+          });
+          if (response.ok) {
+            isReady = true;
+            break;
+          }
+        } catch (e) {
+          // Still starting up
+        }
+      }
+      
+      if (isReady) {
+        res.json({
+          success: true,
+          message: "Janus Gateway started successfully",
+          pid: janusProcess.pid,
+          output: startupOutput.slice(-500) // Last 500 chars
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: "Janus Gateway failed to start or HTTP API not responding",
+          output: startupOutput.slice(-500)
+        });
+      }
+      
+    } catch (error) {
+      console.error("Error starting Janus Gateway:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to start Janus Gateway",
+        error: (error as Error).message
+      });
+    }
+  });
+
+  // Stop Janus Gateway
+  app.post('/api/janus/stop', isAuthenticated, async (req, res) => {
+    try {
+      const { execSync } = require('child_process');
+      execSync('pkill -f janus', { stdio: 'ignore' });
+      
+      // Wait a moment and verify it stopped
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      try {
+        const response = await fetch('http://localhost:8088/janus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ janus: 'info', transaction: 'stop-check' })
+        });
+        
+        if (response.ok) {
+          res.json({
+            success: false,
+            message: "Janus Gateway is still running"
+          });
+        }
+      } catch (e) {
+        // Expected - connection should be refused if stopped
+        res.json({
+          success: true,
+          message: "Janus Gateway stopped successfully"
+        });
+      }
+      
+    } catch (error) {
+      res.json({
+        success: true,
+        message: "Janus Gateway stopped (or was not running)"
+      });
+    }
+  });
+
   // Check specific SIP trunk registration status
   app.get('/api/janus/sip-trunks/:id/status', isAuthenticated, async (req, res) => {
     try {

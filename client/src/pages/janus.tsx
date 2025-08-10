@@ -28,7 +28,9 @@ import {
   RefreshCw,
   X,
   ArrowRight,
-  Plus
+  Plus,
+  Play,
+  Square
 } from "lucide-react";
 
 interface JanusSession {
@@ -263,6 +265,72 @@ export default function JanusGateway() {
     }
   };
 
+  const startJanusMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("/api/janus/start", "POST");
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
+      toast({
+        title: "Success",
+        description: data.message || "Janus Gateway started successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: `Failed to start Janus Gateway: ${error.message || 'Unknown error'}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const stopJanusMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("/api/janus/stop", "POST");
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/janus/sip-trunks"] });
+      toast({
+        title: "Success",
+        description: data.message || "Janus Gateway stopped successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized", 
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: `Failed to stop Janus Gateway: ${error.message || 'Unknown error'}`,
+        variant: "destructive",
+      });
+    },
+  });
+
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'excellent':
@@ -451,6 +519,37 @@ export default function JanusGateway() {
                       <Badge variant={janusInfo?.accepting_new_sessions ? "default" : "secondary"}>
                         {janusInfo?.accepting_new_sessions ? "Yes" : "No"}
                       </Badge>
+                    </div>
+                    
+                    <Separator />
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Gateway Control:</span>
+                      <div className="flex gap-2">
+                        {janusStatus?.health?.includes('Offline') ? (
+                          <Button
+                            onClick={() => startJanusMutation.mutate()}
+                            disabled={startJanusMutation.isPending}
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700"
+                            data-testid="button-start-janus"
+                          >
+                            <Play className="h-4 w-4 mr-2" />
+                            {startJanusMutation.isPending ? 'Starting...' : 'Start Gateway'}
+                          </Button>
+                        ) : (
+                          <Button
+                            onClick={() => stopJanusMutation.mutate()}
+                            disabled={stopJanusMutation.isPending}
+                            variant="destructive"
+                            size="sm"
+                            data-testid="button-stop-janus"
+                          >
+                            <Square className="h-4 w-4 mr-2" />
+                            {stopJanusMutation.isPending ? 'Stopping...' : 'Stop Gateway'}
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
