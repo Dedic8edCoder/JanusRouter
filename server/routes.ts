@@ -974,11 +974,10 @@ fetch(url, options)
   // Start Janus Gateway in foreground mode
   app.post('/api/janus/start', isAuthenticated, async (req, res) => {
     try {
-      const { spawn } = require('child_process');
-      const path = require('path');
+      const { spawn, execSync } = await import('child_process');
+      const path = await import('path');
       
       // Kill any existing Janus processes
-      const { execSync } = require('child_process');
       try {
         execSync('pkill -f janus', { stdio: 'ignore' });
         await new Promise(resolve => setTimeout(resolve, 2000));
@@ -1004,6 +1003,7 @@ fetch(url, options)
       janusProcess.stdout?.on('data', (data) => {
         const output = data.toString();
         startupOutput += output;
+        console.log('Janus stdout:', output);
         
         if (output.includes('HTTP webserver started') || output.includes('8088')) {
           isReady = true;
@@ -1013,6 +1013,7 @@ fetch(url, options)
       janusProcess.stderr?.on('data', (data) => {
         const output = data.toString();
         startupOutput += output;
+        console.log('Janus stderr:', output);
         
         if (output.includes('HTTP webserver started') || output.includes('8088')) {
           isReady = true;
@@ -1069,7 +1070,7 @@ fetch(url, options)
   // Stop Janus Gateway
   app.post('/api/janus/stop', isAuthenticated, async (req, res) => {
     try {
-      const { execSync } = require('child_process');
+      const { execSync } = await import('child_process');
       execSync('pkill -f janus', { stdio: 'ignore' });
       
       // Wait a moment and verify it stopped

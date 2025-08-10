@@ -1,8 +1,8 @@
 # Janus Gateway Startup Guide
 
-## ✅ BREAKTHROUGH ACHIEVED: HTTP API Integration Complete
+## ✅ WEB CONTROL INTERFACE: Start/Stop Buttons Added
 
-The Janus Gateway HTTP API integration is **fully operational** and confirmed working. All API endpoints use real Janus Gateway HTTP API (no WebSocket fallback).
+The Janus Gateway now has a **web-based control interface** with start/stop buttons on the Janus Gateway page. This provides direct control over the gateway without needing command-line access.
 
 ## Current Status
 
@@ -11,8 +11,25 @@ The Janus Gateway HTTP API integration is **fully operational** and confirmed wo
 - ✅ **NetSapiens Integration Ready**: All SIP trunk registration code complete
 - ✅ **HTTP-Only Architecture**: Complete removal of WebSocket dependencies
 - ✅ **Configuration Breakthrough**: Proper Libconfig syntax in .jcfg files
+- ✅ **Web Control Interface**: Start/stop buttons available on Janus Gateway page
 
-## Startup Methods
+## Recommended Method: Web Interface
+
+### Using Start/Stop Buttons (Recommended)
+
+1. Navigate to the **Janus Gateway** page in the web interface
+2. In the **Server Information** card, find the **Gateway Control** section
+3. Click the green **"Start Gateway"** button when offline
+4. The button will show "Starting..." while launching Janus Gateway in foreground mode
+5. Once started, a red **"Stop Gateway"** button will appear
+
+Benefits:
+- Real-time feedback and status updates
+- Automatic monitoring of startup process
+- No command-line access needed
+- Integrated with the web interface
+
+## Alternative Methods
 
 ### Method 1: Foreground Mode (Confirmed Working)
 

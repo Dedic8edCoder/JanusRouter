@@ -69,7 +69,7 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
-## August 2025 - ✅ JANUS GATEWAY HTTP API BREAKTHROUGH COMPLETE WITH DEPLOYMENT STRATEGY
+## August 2025 - ✅ JANUS GATEWAY WEB CONTROL INTERFACE COMPLETE  
 - ✅ **HTTP API Integration Complete**: All API endpoints use ONLY real Janus Gateway HTTP API (no WebSocket fallback)
 - ✅ **Configuration Breakthrough**: Discovered and implemented proper .jcfg format using Libconfig syntax  
 - ✅ **HTTP Transport Verified**: Successfully confirmed HTTP transport on port 8088 works perfectly in foreground mode
@@ -77,8 +77,9 @@ Preferred communication style: Simple, everyday language.
 - ✅ **SIP Plugin Operational**: "Janus SIP plugin loaded successfully" confirmed in startup logs
 - ✅ **NetSapiens Integration Ready**: SIP trunk registration code targeting real NetSapiens proxy (154.72.8.194:5060)
 - ✅ **Production Architecture**: Complete HTTP-only implementation following proper telecommunications architecture
-- ✅ **Environment-Specific Solution**: Modified startup to separate Janus Gateway from Node.js for Replit environment compatibility
-- ✅ **Deployment Documentation**: Created comprehensive startup guide with confirmed working methods
+- ✅ **Web Control Interface**: Added start/stop buttons to Janus Gateway page for direct user control
+- ✅ **Foreground Mode Integration**: Start button launches Janus Gateway in foreground mode with real-time monitoring
+- ✅ **ES Module Compatibility**: Fixed import issues to work with TypeScript ES modules in Node.js environment
 
 ## August 2025 - ✅ JANUS GATEWAY HTTP API BREAKTHROUGH COMPLETE
 - ✅ **Configuration Format Fixed**: Discovered Janus Gateway requires .jcfg format (not JSON), using Libconfig syntax
