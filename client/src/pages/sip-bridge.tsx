@@ -103,7 +103,7 @@ export function SipBridge() {
   });
 
   // SIP trunks query
-  const { data: sipTrunks = [] } = useQuery({
+  const { data: sipTrunks = [] } = useQuery<any[]>({
     queryKey: ["/api/bridge/sip-trunks"],
     refetchInterval: 10000,
     retry: false,
@@ -112,9 +112,10 @@ export function SipBridge() {
   // Register SIP trunk mutation
   const registerSipTrunkMutation = useMutation({
     mutationFn: async (trunkId: string) => {
-      return await apiRequest(`/api/bridge/sip-trunks/${trunkId}/register`, "POST");
+      const response = await apiRequest(`/api/bridge/sip-trunks/${trunkId}/register`, "POST");
+      return response.json();
     },
-    onSuccess: (data, trunkId) => {
+    onSuccess: (data: any, trunkId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/bridge/sip-trunks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/sip-trunks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/bridge/status"] });
@@ -156,9 +157,10 @@ export function SipBridge() {
 
   const startBridgeMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("/api/bridge/start", "POST");
+      const response = await apiRequest("/api/bridge/start", "POST");
+      return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       console.log('Start Bridge response:', data);
       
       // Wait a moment then refresh all queries
@@ -203,9 +205,10 @@ export function SipBridge() {
 
   const stopBridgeMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("/api/bridge/stop", "POST");
+      const response = await apiRequest("/api/bridge/stop", "POST");
+      return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/bridge/status"] });
       queryClient.invalidateQueries({ queryKey: ["/api/bridge/sessions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/bridge/sip-trunks"] });
@@ -489,7 +492,7 @@ export function SipBridge() {
                       ))}
                       {(!bridgeInfo?.dependencies || Object.keys(bridgeInfo.dependencies).length === 0) && (
                         <div className="text-sm text-muted-foreground">
-                          <p>Node.js: {process.version || 'Unknown'}</p>
+                          <p>Runtime: Browser Environment</p>
                           <p>Platform: Replit Environment</p>
                           <p>Architecture: Cloud Native</p>
                         </div>

@@ -115,7 +115,7 @@ export default function Dashboard() {
             <div className="lg:col-span-2 bg-white rounded-lg shadow" data-testid="panel-janus-status">
               <div className="p-6 border-b border-gray-200">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-gray-900">Janus WebRTC Gateway Status</h2>
+                  <h2 className="text-lg font-semibold text-gray-900">SIP-to-WhatsApp Bridge Status</h2>
                   <div className="flex items-center space-x-2">
                     <div className="w-3 h-3 bg-secondary rounded-full"></div>
                     <span className="text-sm text-gray-600">Online</span>
