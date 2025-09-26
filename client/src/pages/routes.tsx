@@ -7,10 +7,13 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { Button } from "@/components/ui/button";
 import { CreateRouteModal } from "@/components/CreateRouteModal";
+import { EditRouteModal } from "@/components/EditRouteModal";
 
 export default function Routes() {
   const { toast } = useToast();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedRoute, setSelectedRoute] = useState<any | null>(null);
 
   const { data: routes = [], isLoading } = useQuery({
     queryKey: ["/api/call-routes"],
@@ -89,6 +92,11 @@ export default function Routes() {
 
   const handleToggleStatus = (id: string, currentStatus: boolean) => {
     toggleRouteMutation.mutate({ id, isActive: !currentStatus });
+  };
+
+  const handleEdit = (route: any) => {
+    setSelectedRoute(route);
+    setIsEditModalOpen(true);
   };
 
   if (isLoading) {
@@ -200,6 +208,7 @@ export default function Routes() {
                         <div className="flex items-center justify-end space-x-2">
                           <button 
                             className="text-primary hover:text-blue-800"
+                            onClick={() => handleEdit(route)}
                             data-testid={`button-edit-${route.id}`}
                           >
                             <span className="material-icons text-sm">edit</span>
@@ -244,6 +253,12 @@ export default function Routes() {
       <CreateRouteModal 
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+      />
+
+      <EditRouteModal 
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        route={selectedRoute}
       />
     </div>
   );
