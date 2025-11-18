@@ -1,0 +1,867 @@
+Janus version: 1202 (1.2.2)
+Janus commit: not-a-git-repo
+Compiled on:  Tue Jan  1 00:00:00 UTC 1980
+
+Logger plugins folder: /nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/loggers
+Loading logger plugin 'libjanus_jsonlog.so'...
+[ERR] [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.logger.jsonlog.jcfg'... error 2 (No such file or directory)
+[WARN] Couldn't find .jcfg configuration file (janus.logger.jsonlog), trying .cfg
+[ERR] [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.logger.jsonlog.cfg'... error 2 (No such file or directory)
+Adding 1 external loggers
+---------------------------------------------------
+  Starting Meetecho Janus (WebRTC Server) v1.2.2
+---------------------------------------------------
+
+[janus.jcfg]
+    general: {
+        session_timeout: 60
+        debug_level: 4
+    }
+    certificates: {
+    }
+    media: {
+    }
+    nat: {
+    }
+    transports: {
+    }
+    plugins: {
+    }
+    events: {
+    }
+    loggers: {
+    }
+Checking command line arguments...
+[janus.jcfg]
+    general: {
+        session_timeout: 60
+        debug_level: 7
+        configs_folder: /home/runner/workspace/janus-configs
+    }
+    certificates: {
+    }
+    media: {
+    }
+    nat: {
+    }
+    transports: {
+    }
+    plugins: {
+    }
+    events: {
+    }
+    loggers: {
+    }
+Debug/log level is 7
+Debug/log timestamps are disabled
+Debug/log colors are enabled
+Selecting local IP address...
+Using 172.31.90.98 as local IP...
+Token based authentication disabled
+Initializing recorder code
+Initializing ICE stuff (Full mode, ICE-TCP candidates disabled, half-trickle, IPv6 support disabled)
+TURN REST API backend: (disabled)
+[33m[WARN][0m Janus is deployed on a private address (172.31.90.98) but you didn't specify any STUN server! Expect trouble if this is supposed to work over the internet and not just in a LAN...
+Using certificates:
+	(null)
+	(null)
+Crypto: BoringSSL
+No cert/key specified, autogenerating some...
+Generating DTLS key / cert
+Fingerprint of our certificate: AD:B6:BF:02:A6:B1:96:E2:3C:9A:56:5E:29:35:0E:CC:8D:58:9E:11:D8:30:21:EA:B1:CB:CE:D1:AC:0D:EE:E6
+Joining RTCP thread for RTP forwarders...
+Sessions watchdog started
+Event handlers support disabled
+Plugins folder: /nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/plugins
+Joining Janus requests handler thread
+Loading plugin 'libjanus_audiobridge.so'...
+JANUS AudioBridge plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.audiobridge.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.audiobridge.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.audiobridge), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.audiobridge.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.audiobridge.cfg'... error 2 (No such file or directory)
+Local IP set to 172.31.90.98
+JANUS AudioBridge plugin initialized!
+	Version: 12 (0.0.12)
+	   [janus.plugin.audiobridge] JANUS AudioBridge plugin
+	   This is a plugin implementing an audio conference bridge for Janus, mixing Opus streams.
+	   Plugin API version: 104
+Loading plugin 'libjanus_echotest.so'...
+Joining AudioBridge handler thread
+JANUS EchoTest plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.echotest.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.echotest.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.echotest), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.echotest.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.echotest.cfg'... error 2 (No such file or directory)
+JANUS EchoTest plugin initialized!
+	Version: 7 (0.0.7)
+	   [janus.plugin.echotest] JANUS EchoTest plugin
+	   This is a trivial EchoTest plugin for Janus, just used to showcase the plugin interface.
+	   Plugin API version: 104
+Joining EchoTest handler thread
+Loading plugin 'libjanus_nosip.so'...
+JANUS NoSIP plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.nosip.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.nosip.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.nosip), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.nosip.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.nosip.cfg'... error 2 (No such file or directory)
+Local IP set to 172.31.90.98
+JANUS NoSIP plugin initialized!
+	Version: 1 (0.0.1)
+	   [janus.plugin.nosip] JANUS NoSIP plugin
+Joining NoSIP handler thread
+	   This is a simple RTP bridging plugin that leaves signalling details (e.g., SIP) up to the application.
+	   Plugin API version: 104
+Loading plugin 'libjanus_recordplay.so'...
+JANUS Record&Play plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.recordplay.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.recordplay.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.recordplay), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.recordplay.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.recordplay.cfg'... error 2 (No such file or directory)
+[35m[FATAL][0m [plugins/janus_recordplay.c:janus_recordplay_init:822] No recordings path specified, giving up...
+[33m[WARN][0m The 'janus.plugin.recordplay' plugin could not be initialized
+Loading plugin 'libjanus_sip.so'...
+JANUS SIP plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.sip.jcfg
+[janus.plugin.sip.jcfg]
+    general: {
+        local_ip: 0.0.0.0
+        register_ttl: 3600
+        user_agent: TeleRoute-Pro-Janus-Gateway/1.0
+    }
+[33m[WARN][0m Error setting local IP address to 0.0.0.0, falling back to detecting IP address...
+SIP keep-alive interval set to 120 seconds
+SIP Timer T1X64 set to 32000 milliseconds
+SIP registration TTL set to 3600 seconds
+SIP User-Agent set to TeleRoute-Pro-Janus-Gateway/1.0
+Local IP set to 172.31.90.98
+Binding media address set to [any]...
+IP to advertise in SDP: 172.31.90.98
+JANUS SIP plugin initialized!
+	Version: 9 (0.0.9)
+	   [janus.plugin.sip] JANUS SIP plugin
+	   This is a simple SIP plugin for Janus, allowing WebRTC peers to register at a SIP server and call SIP user agents through a Janus instance.
+	   Plugin API version: 104
+Loading plugin 'libjanus_streaming.so'...
+Joining SIP handler thread
+JANUS Streaming plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.streaming.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.streaming.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.streaming), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.streaming.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.streaming.cfg'... error 2 (No such file or directory)
+JANUS Streaming plugin initialized!
+Joining Streaming handler thread
+	Version: 10 (0.0.10)
+	   [janus.plugin.streaming] JANUS Streaming plugin
+	   This is a streaming plugin for Janus, allowing WebRTC peers to watch/listen to pre-recorded files or media generated by an external source.
+	   Plugin API version: 104
+Loading plugin 'libjanus_textroom.so'...
+JANUS TextRoom plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.textroom.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.textroom.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.textroom), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.textroom.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.textroom.cfg'... error 2 (No such file or directory)
+JANUS TextRoom plugin initialized!
+	Version: 2 (0.0.2)
+	   [janus.plugin.textroom] JANUS TextRoom plugin
+	   This is a plugin implementing a text-only room for Janus, using DataChannels.
+	   Plugin API version: 104
+Loading plugin 'libjanus_videocall.so'...
+Joining TextRoom handler thread
+JANUS VideoCall plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.videocall.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videocall.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.videocall), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.videocall.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videocall.cfg'... error 2 (No such file or directory)
+JANUS VideoCall plugin initialized!
+	Version: 6 (0.0.6)
+	   [janus.plugin.videocall] JANUS VideoCall plugin
+	   This is a simple video call plugin for Janus, allowing two WebRTC peers to call each other through a server.
+	   Plugin API version: 104
+Loading plugin 'libjanus_videoroom.so'...
+JANUS VideoRoom plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.videoroom.jcfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videoroom.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.videoroom), trying .cfg
+Configuration file: /home/runner/workspace/janus-configs/janus.plugin.videoroom.cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videoroom.cfg'... error 2 (No such file or directory)
+JANUS VideoRoom plugin initialized!
+	Version: 10 (0.0.10)
+	   [janus.plugin.videoroom] JANUS VideoRoom plugin
+	   This is a plugin implementing a videoconferencing SFU (Selective Forwarding Unit) for Janus, that is an audio/video router.
+Joining VideoCall handler thread
+	   Plugin API version: 104
+Transport plugins folder: /nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/transports
+Loading transport plugin 'libjanus_http.so'...
+JANUS REST (HTTP/HTTPS) transport plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.transport.http.jcfg
+[janus.transport.http.jcfg]
+    general: {
+        json: indented
+        base_path: /janus
+        http: true
+        port: 8088
+        ip: 0.0.0.0
+        https: false
+        secure_port: 8089
+        threads: 8
+    }
+    admin: {
+        admin_base_path: /admin
+        admin_http: false
+    }
+    cors: {
+    }
+    certificates: {
+    }
+Binding to IP '0.0.0.0' for the Janus API HTTP webserver
+Joining VideoRoom handler thread
+HTTP transport timer started
+HTTP webserver started (port 8088, /janus path listener)...
+HTTPS webserver disabled
+Admin/monitor HTTP webserver disabled
+Admin/monitor HTTPS webserver disabled
+JANUS REST (HTTP/HTTPS) transport plugin initialized!
+	Version: 2 (0.0.2)
+	   [janus.transport.http] JANUS REST (HTTP/HTTPS) transport plugin
+	   This transport plugin adds REST (HTTP/HTTPS) support to the Janus API via libmicrohttpd.
+	   Plugin API version: 8
+	   Janus API: enabled
+	   Admin API: disabled
+Loading transport plugin 'libjanus_pfunix.so'...
+JANUS Unix Sockets transport plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.transport.pfunix.jcfg
+[janus.transport.pfunix.jcfg]
+    general: {
+        enabled: false
+    }
+Unix Sockets server disabled (Janus API)
+Unix Sockets server disabled (Admin API)
+[33m[WARN][0m No Unix Sockets server started, giving up...
+[33m[WARN][0m The 'janus.transport.pfunix' plugin could not be initialized
+Loading transport plugin 'libjanus_websockets.so'...
+JANUS WebSockets transport plugin created!
+Configuration file: /home/runner/workspace/janus-configs/janus.transport.websockets.jcfg
+[janus.transport.websockets.jcfg]
+    general: {
+        ws: false
+        wss: false
+    }
+    admin: {
+        admin_ws: false
+    }
+    cors: {
+    }
+    certificates: {
+    }
+libwebsockets logging: 0
+Websockets server disabled
+Secure Websockets server disabled
+Admin Websockets server disabled
+Secure Admin Websockets server disabled
+[33m[WARN][0m No WebSockets server started, giving up...
+[33m[WARN][0m The 'janus.transport.websockets' plugin could not be initialized
+New connection on REST API: 127.0.0.1
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 48
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (48 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (48 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"info","transaction":"test-connection"}
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 40
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (40 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (40 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"create","transaction":"1xvp7"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd4009a40] create (10)
+Forwarding request to the core (0x7f3bd4009420)
+Got a Janus API request from janus.transport.http (0x7f3bd40094c0)
+Creating new session: 5806113873478402; 0x7f3c00000cf0
+Session created (5806113873478402), create a queue for the long poll
+Sending Janus API response to janus.transport.http (0x7f3bd40094c0)
+Got a Janus API response to send (0x7f3bd40094c0)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd4009a40] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/5806113873478402...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 68
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/5806113873478402...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 5806113873478402
+Processing POST data (application/json) (68 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (68 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/5806113873478402...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 5806113873478402
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"attach","plugin":"janus.plugin.sip","transaction":"ijnfi"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400a310] create (10)
+Forwarding request to the core (0x7f3bd4009b80)
+Got a Janus API request from janus.transport.http (0x7f3bd4009c20)
+Creating new handle in session 5806113873478402: 4840602580602605; 0x7f3c00000cf0 0x7f3c00001580
+Sending Janus API response to janus.transport.http (0x7f3bd4009c20)
+Got a Janus API response to send (0x7f3bd4009c20)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400a310] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[4840602580602605] Handle thread started; 0x7f3c00001580
+[ice.c:janus_ice_handle_thread:1372] [4840602580602605] Looping...
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/5806113873478402/4840602580602605...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 68
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/5806113873478402/4840602580602605...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 5806113873478402
+Handle: 4840602580602605
+Processing POST data (application/json) (68 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (68 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/5806113873478402/4840602580602605...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 5806113873478402
+Handle: 4840602580602605
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"message","transaction":"gfsrfg","body":{"request":"list"}}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400aad0] create (10)
+Forwarding request to the core (0x7f3bd400a400)
+Got a Janus API request from janus.transport.http (0x7f3bd400a4a0)
+Transport task pool, serving request
+[4840602580602605] There's a message for JANUS SIP plugin
+Creating plugin result...
+Sending Janus API response to janus.transport.http (0x7f3bd400a4a0)
+[31m[ERR][0m [plugins/janus_sip.c:janus_sip_handler:4977] Unknown request (list)
+[4840602580602605] Sending event to transport...
+Sending event to janus.transport.http (0x7f3bd40094c0)
+Got a Janus API event to send (0x7f3bd40094c0)
+  >> Pushing event: 0 (Success)
+Got a Janus API response to send (0x7f3bd400a4a0)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400aad0] finalize
+Destroying plugin result...
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/5806113873478402...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 42
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/5806113873478402...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 5806113873478402
+Processing POST data (application/json) (42 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (42 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/5806113873478402...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 5806113873478402
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"destroy","transaction":"wfjzgh"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400b110] create (10)
+Forwarding request to the core (0x7f3bd400abc0)
+Got a Janus API request from janus.transport.http (0x7f3bd400ac60)
+Session is over and has not been claimed (5806113873478402), getting rid of the queue for the long poll
+Destroying session 5806113873478402; 0x7f3c00000cf0
+Detaching handle from JANUS SIP plugin; 0x7f3c00001580 0x7f3bd4008fd0 0x7f3c00001580 0x7f3c00001770
+[4840602580602605] Handle detached, scheduling destruction
+Sending Janus API response to janus.transport.http (0x7f3bd400ac60)
+Got a Janus API response to send (0x7f3bd400ac60)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400b110] finalize
+[4840602580602605] Telling the plugin about the handle detach (JANUS SIP plugin)
+Destroying SIP session (unregistered user)...
+[4840602580602605] Sending event to transport...; 0x7f3c00001580
+[4840602580602605] Finalizing loop source
+[4840602580602605] Handle thread ended! 0x7f3c00001580
+[4840602580602605] Handle and related resources freed; 0x7f3c00001580 0x7f3c00000cf0
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+New connection on REST API: 127.0.0.1
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] connection: keep-alive
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] accept: */*
+[transports/janus_http.c:janus_http_headers:2060] accept-language: *
+[transports/janus_http.c:janus_http_headers:2060] sec-fetch-mode: cors
+[transports/janus_http.c:janus_http_headers:2060] user-agent: node
+[transports/janus_http.c:janus_http_headers:2060] accept-encoding: gzip, deflate
+[transports/janus_http.c:janus_http_headers:2060] content-length: 46
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (46 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (46 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"info","transaction":"startup-check"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd4013630] create (10)
+Forwarding request to the core (0x7f3bd4009e50)
+Got a Janus API request from janus.transport.http (0x7f3bd400a2d0)
+Sending Janus API response to janus.transport.http (0x7f3bd400a2d0)
+Got a Janus API response to send (0x7f3bd400a2d0)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd4013630] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 48
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (48 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (48 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"info","transaction":"test-connection"}
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 40
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (40 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (40 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"create","transaction":"iroi9"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400aa30] create (10)
+Forwarding request to the core (0x7f3bd400b420)
+Got a Janus API request from janus.transport.http (0x7f3bd4008eb0)
+Creating new session: 4140420477629870; 0x7f3c00001b20
+Session created (4140420477629870), create a queue for the long poll
+Sending Janus API response to janus.transport.http (0x7f3bd4008eb0)
+Got a Janus API response to send (0x7f3bd4008eb0)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400aa30] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/4140420477629870...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 70
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/4140420477629870...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 4140420477629870
+Processing POST data (application/json) (70 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (70 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/4140420477629870...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 4140420477629870
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"attach","plugin":"janus.plugin.sip","transaction":"vynw3k9"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400bd00] create (10)
+Forwarding request to the core (0x7f3bd400b7c0)
+Got a Janus API request from janus.transport.http (0x7f3bd400b780)
+Creating new handle in session 4140420477629870: 8884190000328851; 0x7f3c00001b20 0x7f3c00002240
+Sending Janus API response to janus.transport.http (0x7f3bd400b780)
+Got a Janus API response to send (0x7f3bd400b780)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400bd00] finalize
+[8884190000328851] Handle thread started; 0x7f3c00002240
+[ice.c:janus_ice_handle_thread:1372] [8884190000328851] Looping...
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/4140420477629870/8884190000328851...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 68
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/4140420477629870/8884190000328851...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 4140420477629870
+Handle: 8884190000328851
+Processing POST data (application/json) (68 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (68 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/4140420477629870/8884190000328851...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 4140420477629870
+Handle: 8884190000328851
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"message","transaction":"pyvwi1","body":{"request":"list"}}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400c390] create (10)
+Forwarding request to the core (0x7f3bd400bdf0)
+Got a Janus API request from janus.transport.http (0x7f3bd400bc80)
+Transport task pool, serving request
+[8884190000328851] There's a message for JANUS SIP plugin
+Creating plugin result...
+Sending Janus API response to janus.transport.http (0x7f3bd400bc80)
+[31m[ERR][0m [plugins/janus_sip.c:janus_sip_handler:4977] Unknown request (list)
+[8884190000328851] Sending event to transport...
+Got a Janus API response to send (0x7f3bd400bc80)
+Sending event to janus.transport.http (0x7f3bd4008eb0)
+Got a Janus API event to send (0x7f3bd4008eb0)
+  >> Pushing event: 0 (Success)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400c390] finalize
+Destroying plugin result...
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/4140420477629870...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 42
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/4140420477629870...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 4140420477629870
+Processing POST data (application/json) (42 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (42 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/4140420477629870...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 4140420477629870
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"destroy","transaction":"77au3d"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400c7c0] create (10)
+Forwarding request to the core (0x7f3bd400bff0)
+Got a Janus API request from janus.transport.http (0x7f3bd400c310)
+Session is over and has not been claimed (4140420477629870), getting rid of the queue for the long poll
+Destroying session 4140420477629870; 0x7f3c00001b20
+Detaching handle from JANUS SIP plugin; 0x7f3c00002240 0x7f3c00002aa0 0x7f3c00002240 0x7f3c00002dd0
+[8884190000328851] Handle detached, scheduling destruction
+Sending Janus API response to janus.transport.http (0x7f3bd400c310)
+Got a Janus API response to send (0x7f3bd400c310)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400c7c0] finalize
+[8884190000328851] Telling the plugin about the handle detach (JANUS SIP plugin)
+Destroying SIP session (unregistered user)...
+[8884190000328851] Sending event to transport...; 0x7f3c00002240
+[8884190000328851] Finalizing loop source
+[8884190000328851] Handle thread ended! 0x7f3c00002240
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[8884190000328851] Handle and related resources freed; 0x7f3c00002240 0x7f3c00001b20
+New connection on REST API: 127.0.0.1
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] connection: keep-alive
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] accept: */*
+[transports/janus_http.c:janus_http_headers:2060] accept-language: *
+[transports/janus_http.c:janus_http_headers:2060] sec-fetch-mode: cors
+[transports/janus_http.c:janus_http_headers:2060] user-agent: node
+[transports/janus_http.c:janus_http_headers:2060] accept-encoding: gzip, deflate
+[transports/janus_http.c:janus_http_headers:2060] content-length: 46
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (46 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (46 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"info","transaction":"startup-check"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd40091c0] create (10)
+Forwarding request to the core (0x7f3bd400bff0)
+Got a Janus API request from janus.transport.http (0x7f3bd4009160)
+Sending Janus API response to janus.transport.http (0x7f3bd4009160)
+Got a Janus API response to send (0x7f3bd4009160)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd40091c0] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 38
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (38 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (38 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"info","transaction":"1ine1"}
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 48
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (48 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (48 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/info...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: info
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"info","transaction":"test-connection"}
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+New connection on REST API: 127.0.0.1
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] connection: keep-alive
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] accept: */*
+[transports/janus_http.c:janus_http_headers:2060] accept-language: *
+[transports/janus_http.c:janus_http_headers:2060] sec-fetch-mode: cors
+[transports/janus_http.c:janus_http_headers:2060] user-agent: node
+[transports/janus_http.c:janus_http_headers:2060] accept-encoding: gzip, deflate
+[transports/janus_http.c:janus_http_headers:2060] content-length: 46
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (46 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (46 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"info","transaction":"startup-check"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400cd10] create (10)
+Forwarding request to the core (0x7f3bd400bc60)
+Got a Janus API request from janus.transport.http (0x7f3bd400bbe0)
+Sending Janus API response to janus.transport.http (0x7f3bd400bbe0)
+Got a Janus API response to send (0x7f3bd400bbe0)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400cd10] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 41
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (41 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (41 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"create","transaction":"5lfy9a"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd40091c0] create (10)
+Forwarding request to the core (0x7f3bd400a630)
+Got a Janus API request from janus.transport.http (0x7f3bd400ccd0)
+Creating new session: 1972494774093903; 0x7f3c00001e80
+Session created (1972494774093903), create a queue for the long poll
+Sending Janus API response to janus.transport.http (0x7f3bd400ccd0)
+Got a Janus API response to send (0x7f3bd400ccd0)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd40091c0] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/1972494774093903...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 69
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/1972494774093903...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 1972494774093903
+Processing POST data (application/json) (69 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (69 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/1972494774093903...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 1972494774093903
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"attach","plugin":"janus.plugin.sip","transaction":"oz0c2j"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd40091c0] create (10)
+Forwarding request to the core (0x7f3bd400c750)
+Got a Janus API request from janus.transport.http (0x7f3bd4008e20)
+Creating new handle in session 1972494774093903: 7385618254077850; 0x7f3c00001e80 0x7f3c000061d0
+Sending Janus API response to janus.transport.http (0x7f3bd4008e20)
+Got a Janus API response to send (0x7f3bd4008e20)
+[7385618254077850] Handle thread started; 0x7f3c000061d0
+[ice.c:janus_ice_handle_thread:1372] [7385618254077850] Looping...
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd40091c0] finalize
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/1972494774093903/7385618254077850...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 67
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/1972494774093903/7385618254077850...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 1972494774093903
+Handle: 7385618254077850
+Processing POST data (application/json) (67 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (67 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/1972494774093903/7385618254077850...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 1972494774093903
+Handle: 7385618254077850
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"message","transaction":"a7egs","body":{"request":"list"}}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd40091c0] create (10)
+Forwarding request to the core (0x7f3bd400bc60)
+Got a Janus API request from janus.transport.http (0x7f3bd4009b10)
+Transport task pool, serving request
+[7385618254077850] There's a message for JANUS SIP plugin
+Creating plugin result...
+Sending Janus API response to janus.transport.http (0x7f3bd4009b10)
+[31m[ERR][0m [plugins/janus_sip.c:janus_sip_handler:4977] Unknown request (list)
+[7385618254077850] Sending event to transport...
+Sending event to janus.transport.http (0x7f3bd400ccd0)
+Got a Janus API response to send (0x7f3bd4009b10)
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd40091c0] finalize
+Got a Janus API event to send (0x7f3bd400ccd0)
+  >> Pushing event: 0 (Success)
+Destroying plugin result...
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+[transports/janus_http.c:janus_http_handler:1378] Got a HTTP POST request on /janus/1972494774093903...
+[transports/janus_http.c:janus_http_handler:1379]  ... Just parsing headers for now...
+[transports/janus_http.c:janus_http_headers:2060] Accept: application/json, text/plain, */*
+[transports/janus_http.c:janus_http_headers:2060] Content-Type: application/json
+[transports/janus_http.c:janus_http_headers:2060] User-Agent: axios/1.11.0
+[transports/janus_http.c:janus_http_headers:2060] Content-Length: 42
+[transports/janus_http.c:janus_http_headers:2060] Accept-Encoding: gzip, compress, deflate, br
+[transports/janus_http.c:janus_http_headers:2060] Host: localhost:8088
+[transports/janus_http.c:janus_http_headers:2060] Connection: keep-alive
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/1972494774093903...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 1972494774093903
+Processing POST data (application/json) (42 bytes)...
+[transports/janus_http.c:janus_http_handler:1506]   -- Data we have now (42 bytes)
+[transports/janus_http.c:janus_http_handler:1417] Processing HTTP POST request on /janus/1972494774093903...
+[transports/janus_http.c:janus_http_handler:1481]  ... parsing request...
+Session: 1972494774093903
+Processing POST data (application/json) (0 bytes)...
+[transports/janus_http.c:janus_http_handler:1511] Done getting payload, we can answer
+{"janus":"destroy","transaction":"jh1u3m"}
+[transports/janus_http.c:janus_http_request_timeout_create:262] [0x7f3bd400ced0] create (10)
+Forwarding request to the core (0x7f3bd400bc60)
+Got a Janus API request from janus.transport.http (0x7f3bd400c6b0)
+Session is over and has not been claimed (1972494774093903), getting rid of the queue for the long poll
+Destroying session 1972494774093903; 0x7f3c00001e80
+Detaching handle from JANUS SIP plugin; 0x7f3c000061d0 0x7f3c00002cb0 0x7f3c000061d0 0x7f3c00002d00
+[7385618254077850] Handle detached, scheduling destruction
+[7385618254077850] Telling the plugin about the handle detach (JANUS SIP plugin)
+Destroying SIP session (unregistered user)...
+Sending Janus API response to janus.transport.http (0x7f3bd400c6b0)
+Got a Janus API response to send (0x7f3bd400c6b0)
+[7385618254077850] Sending event to transport...; 0x7f3c000061d0
+[7385618254077850] Finalizing loop source
+[transports/janus_http.c:janus_http_request_timeout_finalize:241] [0x7f3bd400ced0] finalize
+[7385618254077850] Handle thread ended! 0x7f3c000061d0
+[7385618254077850] Handle and related resources freed; 0x7f3c000061d0 0x7f3c00001e80
+[transports/janus_http.c:janus_http_request_completed:2086] Request completed, freeing data
+Stopping server, please wait...
+Stopping server, please wait...
+Ending sessions timeout watchdog...
+Sessions watchdog stopped
+Closing transport plugins:
+Stopping webserver(s)...
+JANUS REST (HTTP/HTTPS) transport plugin destroyed!
+Ending requests thread...
+Leaving Janus requests handler thread
+Destroying sessions...
+Freeing crypto resources...
+De-initializing SCTP...
+Leaving RTCP thread for RTP forwarders...
+Closing plugins:
+Leaving AudioBridge handler thread
+JANUS AudioBridge plugin destroyed!
+Leaving VideoRoom handler thread
+JANUS VideoRoom plugin destroyed!
+Leaving TextRoom handler thread
+JANUS TextRoom plugin destroyed!
+Leaving NoSIP handler thread
+JANUS NoSIP plugin destroyed!
+Leaving VideoCall handler thread
+JANUS VideoCall plugin destroyed!
+Leaving SIP handler thread
+JANUS SIP plugin destroyed!
+Leaving Streaming handler thread
+JANUS Streaming plugin destroyed!
+Leaving EchoTest handler thread
+JANUS EchoTest plugin destroyed!
+Closing event handlers:
+Bye!

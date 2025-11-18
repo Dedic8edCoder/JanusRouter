@@ -1,0 +1,78 @@
+Janus version: 1202 (1.2.2)
+Janus commit: not-a-git-repo
+Compiled on:  Tue Jan  1 00:00:00 UTC 1980
+
+Logger plugins folder: /nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/loggers
+Loading logger plugin 'libjanus_jsonlog.so'...
+[ERR] [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.logger.jsonlog.jcfg'... error 2 (No such file or directory)
+[WARN] Couldn't find .jcfg configuration file (janus.logger.jsonlog), trying .cfg
+[ERR] [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.logger.jsonlog.cfg'... error 2 (No such file or directory)
+Adding 1 external loggers
+---------------------------------------------------
+  Starting Meetecho Janus (WebRTC Server) v1.2.2
+---------------------------------------------------
+
+Checking command line arguments...
+Debug/log level is 4
+Debug/log timestamps are disabled
+Debug/log colors are enabled
+Using 172.31.90.98 as local IP...
+Token based authentication disabled
+Initializing recorder code
+Initializing ICE stuff (Full mode, ICE-TCP candidates disabled, half-trickle, IPv6 support disabled)
+TURN REST API backend: (disabled)
+[33m[WARN][0m Janus is deployed on a private address (172.31.90.98) but you didn't specify any STUN server! Expect trouble if this is supposed to work over the internet and not just in a LAN...
+Crypto: BoringSSL
+No cert/key specified, autogenerating some...
+Fingerprint of our certificate: 70:4E:40:9C:56:EE:07:11:60:A2:12:73:6A:39:BD:6E:82:3D:FA:91:CA:AB:A3:99:6A:99:A6:0B:02:51:E3:E5
+Sessions watchdog started
+Event handlers support disabled
+Plugins folder: /nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/plugins
+Joining Janus requests handler thread
+Loading plugin 'libjanus_audiobridge.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.audiobridge.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.audiobridge), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.audiobridge.cfg'... error 2 (No such file or directory)
+JANUS AudioBridge plugin initialized!
+Loading plugin 'libjanus_echotest.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.echotest.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.echotest), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.echotest.cfg'... error 2 (No such file or directory)
+JANUS EchoTest plugin initialized!
+Loading plugin 'libjanus_nosip.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.nosip.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.nosip), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.nosip.cfg'... error 2 (No such file or directory)
+JANUS NoSIP plugin initialized!
+[33m[WARN][0m Plugin 'libjanus_recordplay.so' has been disabled, skipping...
+Loading plugin 'libjanus_sip.so'...
+[33m[WARN][0m Error setting local IP address to 0.0.0.0, falling back to detecting IP address...
+JANUS SIP plugin initialized!
+Loading plugin 'libjanus_streaming.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.streaming.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.streaming), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.streaming.cfg'... error 2 (No such file or directory)
+JANUS Streaming plugin initialized!
+Loading plugin 'libjanus_textroom.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.textroom.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.textroom), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.textroom.cfg'... error 2 (No such file or directory)
+JANUS TextRoom plugin initialized!
+Loading plugin 'libjanus_videocall.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videocall.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.videocall), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videocall.cfg'... error 2 (No such file or directory)
+JANUS VideoCall plugin initialized!
+Loading plugin 'libjanus_videoroom.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videoroom.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.plugin.videoroom), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.plugin.videoroom.cfg'... error 2 (No such file or directory)
+JANUS VideoRoom plugin initialized!
+Transport plugins folder: /nix/store/1hm7qns4p2h39k7vc6604ypnn5p38zq6-janus-gateway-1.2.2/lib/janus/transports
+Loading transport plugin 'libjanus_http.so'...
+[31m[ERR][0m [config.c:janus_config_parse:191]   -- Error reading configuration file 'janus.transport.http.jcfg'... error 2 (No such file or directory)
+[33m[WARN][0m Couldn't find .jcfg configuration file (janus.transport.http), trying .cfg
+[31m[ERR][0m [config.c:janus_config_parse:274] Error parsing item at line 1 (janus.transport.http.cfg)
+[33m[WARN][0m No HTTP/HTTPS server started, giving up...
+[33m[WARN][0m The 'janus.transport.http' plugin could not be initialized
+Loading transport plugin 'libjanus_pfunix.so'...
